@@ -8,7 +8,7 @@ const SIGNATURE_MAX_SIDE = 600
 
 const model = defineModel<string | null>({ default: null })
 
-const mode = ref<'draw' | 'upload'>('draw')
+const mode = ref<'draw' | 'upload'>('upload')
 const canvas = useTemplateRef<HTMLCanvasElement>('canvas')
 const failure = ref<string | null>(null)
 let drawing = false
@@ -84,8 +84,8 @@ async function onFile(event: Event) {
       v-model="mode"
       label="Signature style"
       :options="[
-        { value: 'draw', label: 'Draw' },
         { value: 'upload', label: 'Upload' },
+        { value: 'draw', label: 'Draw' },
       ]"
       @update:model-value="clear"
     />

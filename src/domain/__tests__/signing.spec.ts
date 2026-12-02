@@ -141,6 +141,17 @@ describe('signing', () => {
     expect(stateFromSession({ status: 'PENDING', order: 1 })).toBe('landing')
   })
 
+  it('closes the link when the document is no longer open for signing', () => {
+    const pending = { status: 'PENDING', order: 1 }
+    expect(stateFromSession(pending, [], null, 'Sent')).toBe('landing')
+    expect(stateFromSession(pending, [], null, 'Partially Signed')).toBe('landing')
+    expect(stateFromSession(pending, [], null, 'Void')).toBe('closed')
+    expect(stateFromSession(pending, [], null, 'Completed')).toBe('closed')
+    // Someone who signed still sees their receipt once the document is complete, but not once it is void.
+    expect(stateFromSession({ status: 'SIGNED', order: 1 }, [], null, 'Completed')).toBe('already')
+    expect(stateFromSession({ status: 'SIGNED', order: 1 }, [], null, 'Void')).toBe('closed')
+  })
+
   it('makes a later signer wait only when signing happens in order', () => {
     const queue = [
       { order: 1, name: 'A', email: 'a@x.in', role: '', status: 'PENDING' },

@@ -5,12 +5,10 @@ import { computed, ref, shallowRef, useTemplateRef, watch } from 'vue'
 import { useRoute } from 'vue-router'
 
 import {
-  documentsApi,
-  fetchTemplateDetail,
+  ApiError,
   signingApi,
-  type DocumentDetail,
-  type TemplateDetail,
   type SignerField,
+  type SigningDocument,
   type VerifySessionResponse,
 } from '@/api'
 import { mstudioApi, type TokenCertificate } from '@/api/mstudio'
@@ -47,7 +45,7 @@ const link = computed(() => parseSigningLink(route.params))
 
 const state = ref<SigningState>('loading')
 const session = ref<VerifySessionResponse | null>(null)
-const detail = ref<DocumentDetail | null>(null)
+const detail = ref<SigningDocument | null>(null)
 const pdf = shallowRef<Blob | null>(null)
 const pdfUrl = useObjectUrl(pdf)
 const plan = ref<FieldPlan>({ signatureIds: [], textFields: [] })
@@ -69,7 +67,7 @@ const me = computed(() =>
 )
 const meName = computed(() => me.value?.name || session.value?.signerEmail || '')
 const sender = computed(() => userNameOf(detail.value?.user) || 'Someone')
-const template = shallowRef<TemplateDetail | null>(null)
+const template = computed(() => detail.value?.template ?? null)
 const projectName = computed(() => {
   const name = detail.value?.project?.name
   return name && name !== 'Misc' ? name : ''
@@ -112,29 +110,40 @@ const signedOn = computed(() => {
     : ''
 })
 
+/** The link itself is bad (expired, altered or for another document), as opposed to this device failing to reach it. */
+const isBadLink = (e: unknown) => e instanceof ApiError && [400, 401, 403, 404].includes(e.status)
+
+/** Loads what the link shows. The magic-link token is the only credential: nothing here needs the sender's key. */
+async function load(parsed: { id: string; token: string }) {
+  const verified = await signingApi.verifySession(parsed.id, parsed.token)
+  session.value = verified
+  detail.value = verified.document
+  pdf.value = await signingApi.content(parsed.id, parsed.token)
+  return verified
+}
+
 async function init() {
   const parsed = link.value
   if (!parsed) {
     state.value = 'invalid'
     return
   }
+  state.value = 'loading'
+  failure.value = null
   try {
-    session.value = await signingApi.verifySession(parsed.id, parsed.token)
-    const [loaded, blob] = await Promise.all([
-      documentsApi.get(parsed.id),
-      documentsApi.content(parsed.id),
-    ])
-    detail.value = loaded
-    pdf.value = blob
-    template.value = loaded.templateId
-      ? await fetchTemplateDetail(loaded.templateId).catch(() => null)
-      : null
-    plan.value = planFields(template.value?.signerFields ?? [], session.value.order)
-    myFields.value = fieldsOf(template.value?.signerFields ?? [], session.value.order)
+    const verified = await load(parsed)
+    const view = verified.document
+    plan.value = planFields(view.template?.signerFields ?? [], verified.order)
+    myFields.value = fieldsOf(view.template?.signerFields ?? [], verified.order)
     fieldIndex.value = 0
-    state.value = stateFromSession(session.value, signersOf(loaded), loaded.routingType)
-  } catch {
-    state.value = 'invalid'
+    state.value = stateFromSession(verified, signersOf(view), view.routingType, view.status)
+  } catch (e) {
+    if (isBadLink(e)) {
+      state.value = 'invalid'
+    } else {
+      failure.value = errorMessage(e)
+      state.value = 'error'
+    }
   }
 }
 
@@ -175,8 +184,7 @@ async function sign(fields: Record<string, string>, certificate: TokenCertificat
       await signingApi.signOnServer(parsed.id, prepared.sessionId)
     }
     signedAt.value = new Date()
-    detail.value = await documentsApi.get(parsed.id)
-    pdf.value = await documentsApi.content(parsed.id)
+    await load(parsed)
     signStage.value = 'idle'
     state.value = 'signed'
   } catch (e) {
@@ -197,7 +205,10 @@ async function downloadSigned() {
   const parsed = link.value
   if (!parsed || !detail.value) return
   try {
-    saveBlob(await documentsApi.content(parsed.id), pdfFileName(`${detail.value.name}-signed`))
+    saveBlob(
+      await signingApi.content(parsed.id, parsed.token),
+      pdfFileName(`${detail.value.name}-signed`),
+    )
   } catch (e) {
     failure.value = errorMessage(e)
   }
@@ -284,6 +295,32 @@ async function downloadSigned() {
           </SigningCard>
 
           <SigningCard
+            v-else-if="state === 'error'"
+            eyebrow="Something went wrong"
+            title="We couldn't open this link"
+          >
+            <template #text>
+              {{ failure || 'Please check your connection and try again.' }} Your link is still
+              valid.
+            </template>
+            <UiButton @click="init">Try again</UiButton>
+          </SigningCard>
+
+          <SigningCard
+            v-else-if="state === 'closed' && detail"
+            eyebrow="Closed"
+            title="This document is no longer open for signing"
+          >
+            <template #text>
+              {{
+                detail.status === 'Void'
+                  ? 'The sender cancelled this document, so it can no longer be signed. Ask them if you need a new one.'
+                  : 'It is not waiting for signatures right now. If you expected to sign it, ask the sender.'
+              }}
+            </template>
+          </SigningCard>
+
+          <SigningCard
             v-else-if="state === 'waiting' && detail"
             eyebrow="Waiting"
             title="It's not your turn yet"
@@ -327,7 +364,9 @@ async function downloadSigned() {
             :title="`Thank you, ${meName.split(' ')[0]}`"
             :facts="[
               { label: 'Signed on', value: signedOn },
-              { label: 'Waiting on', value: waitingLabel(waiting) },
+              waiting === 0
+                ? { label: 'Status', value: 'Everyone has signed' }
+                : { label: 'Waiting on', value: waitingLabel(waiting) },
             ]"
           >
             <template #text>Your signature is recorded. You can download your copy now.</template>

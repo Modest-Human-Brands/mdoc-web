@@ -37,6 +37,8 @@ export interface RequestOptions {
   body?: unknown
   headers?: Record<string, string>
   signal?: AbortSignal
+  /** Sends no API key and no identity headers: for people who are not signed in, such as a signer on a magic link. */
+  anonymous?: boolean
 }
 
 function withQuery(url: string, query?: Query): string {
@@ -79,10 +81,12 @@ async function send(path: string, options: RequestOptions): Promise<Response> {
   const { method = 'GET', query, body, signal } = options
   const isForm = body instanceof FormData
   const headers: Record<string, string> = { ...options.headers }
-  if (config.apiKey && !headers['x-api-key']) headers['x-api-key'] = config.apiKey
-  // The API scopes every request to an organization and the acting user.
-  if (!headers['x-org-id']) headers['x-org-id'] = config.organizationId || DEFAULT_ORGANIZATION_ID
-  if (config.userId && !headers['x-user-id']) headers['x-user-id'] = config.userId
+  if (!options.anonymous) {
+    if (config.apiKey && !headers['x-api-key']) headers['x-api-key'] = config.apiKey
+    // The API scopes every request to an organization and the acting user.
+    if (!headers['x-org-id']) headers['x-org-id'] = config.organizationId || DEFAULT_ORGANIZATION_ID
+    if (config.userId && !headers['x-user-id']) headers['x-user-id'] = config.userId
+  }
   const init: RequestInit = { method, signal, headers }
   if (body !== undefined) {
     init.body = isForm ? body : JSON.stringify(body)

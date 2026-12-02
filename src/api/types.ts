@@ -233,12 +233,33 @@ export interface CreateSessionResponse {
   sessionToken: string
 }
 
+/** What a signer is shown of a document: no form data, contacts or storage links. */
+export interface SigningDocument extends Pick<
+  DocumentDetail,
+  | 'id'
+  | 'templateId'
+  | 'name'
+  | 'mimeType'
+  | 'sizeBytes'
+  | 'routingType'
+  | 'createdAt'
+  | 'updatedAt'
+> {
+  status: DocumentStatus
+  routingQueue: SignerQueueEntry[]
+  project: { name: string } | null
+  user: { name: string } | null
+  /** The template's name and this signer's own fields; null when the template is no longer known. */
+  template: { label: string; description?: string; signerFields: SignerField[] } | null
+}
+
 export interface VerifySessionResponse {
   isValid: true
   signerEmail: string
   role: string
   order: number
   status: string
+  document: SigningDocument
 }
 
 export interface PrepareSigningRequest {

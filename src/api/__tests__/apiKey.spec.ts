@@ -4,7 +4,7 @@ vi.mock('@/config', () => ({
   config: { apiBaseUrl: '', apiKey: 'secret-key', organizationId: 'acme', userId: 'user-1' },
 }))
 
-import { documentsApi } from '@/api'
+import { documentsApi, signingApi } from '@/api'
 
 afterEach(() => {
   vi.unstubAllGlobals()
@@ -30,6 +30,23 @@ describe('x-api-key', () => {
       'x-api-key': 'secret-key',
       'Content-Type': 'application/json',
     })
+  })
+
+  it('is never sent by a signer, whose link token is the only credential', async () => {
+    const fetchMock = vi.fn<typeof fetch>(() => Promise.resolve(Response.json({ isValid: true })))
+    vi.stubGlobal('fetch', fetchMock)
+
+    await signingApi.verifySession('d1', 'token')
+    await signingApi.prepare('d1', { sessionToken: 'token' } as never)
+    await signingApi.signOnServer('d1', 'session-1')
+
+    expect(fetchMock.mock.calls).toHaveLength(3)
+    for (const call of fetchMock.mock.calls) {
+      const headers = call[1]?.headers as Record<string, string>
+      expect(headers).not.toHaveProperty('x-api-key')
+      expect(headers).not.toHaveProperty('x-org-id')
+      expect(headers).not.toHaveProperty('x-user-id')
+    }
   })
 
   it('scopes every request to the organization and the acting user', async () => {

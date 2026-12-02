@@ -15,6 +15,8 @@ export interface FieldPlan {
 export type SigningState =
   | 'loading'
   | 'invalid'
+  | 'error'
+  | 'closed'
   | 'waiting'
   | 'landing'
   | 'signing'
@@ -152,12 +154,18 @@ export function signerAhead(
   return signers.find((signer) => signer.status === 'PENDING' && signer.order < session.order)
 }
 
+const OPEN_FOR_SIGNING = ['Sent', 'Partially Signed']
+
+/** A voided document is closed even to someone who signed it: what they would download is no longer valid. */
 export function stateFromSession(
   session: SessionTurn,
   signers: readonly SignerQueueEntry[] = [],
   routingType: string | null = null,
+  documentStatus?: string,
 ): SigningState {
+  if (documentStatus === 'Void') return 'closed'
   if (session.status === 'SIGNED') return 'already'
+  if (documentStatus !== undefined && !OPEN_FOR_SIGNING.includes(documentStatus)) return 'closed'
   return signerAhead(session, signers, routingType) ? 'waiting' : 'landing'
 }
 
