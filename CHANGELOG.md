@@ -1,5 +1,17 @@
 # Changelog
 
+## v0.0.18
+
+[compare changes](https://github.com/Modest-Human-Brands/mdoc-web/compare/v0.0.17...v0.0.18)
+
+### 🚀 Enhancements
+
+- **signing:** Enhance signing process with anonymous requests and document state handling ([0217a8c](https://github.com/Modest-Human-Brands/mdoc-web/commit/0217a8c))
+
+### ❤️ Contributors
+
+- Shirsendu Bairagi ([@shba007](https://github.com/shba007))
+
 ## v0.0.17
 
 [compare changes](https://github.com/Modest-Human-Brands/mdoc-web/compare/v0.0.16...v0.0.17)
