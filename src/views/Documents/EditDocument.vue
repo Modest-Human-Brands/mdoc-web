@@ -24,7 +24,7 @@ const saveError = ref<string | null>(null)
 const saving = ref(false)
 
 const ready = computed(() => wizard.editing?.id === id.value && wizard.schema !== null)
-const label = computed(() => wizard.template?.label ?? 'Document')
+const label = computed(() => wizard.template?.shortLabel ?? 'Document')
 const note = computed(() => {
   if (!ready.value) return ''
   const [first, ...rest] = wizard.problems

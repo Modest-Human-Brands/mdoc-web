@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import IconPdf from '~icons/lucide/file-text'
+import IconMail from '~icons/lucide/mail'
 import IconPlus from '~icons/lucide/plus'
-import { useClipboard, useObjectUrl } from '@vueuse/core'
+import { useClipboard, useMediaQuery, useObjectUrl } from '@vueuse/core'
 import { computed, ref, shallowRef, watch } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
+import { RouterLink, useRoute, useRouter } from 'vue-router'
 
 import { documentsApi, fetchTemplateDetail, signingApi, type DocumentDetail } from '@/api'
 import DocumentTitle from '@/components/documents/DocumentTitle.vue'
@@ -52,6 +53,23 @@ const signable = ref(true)
 const description = ref('')
 const pages = ref(0)
 const { copy } = useClipboard()
+const kind = ref('')
+const showPages = ref(false)
+const phone = useMediaQuery('(max-width: 767px)')
+const thumb = shallowRef<Blob | null>(null)
+const thumbUrl = useObjectUrl(thumb)
+
+watch(
+  [id, phone],
+  async ([current, narrow]) => {
+    thumb.value = null
+    showPages.value = false
+    if (!narrow) return
+    const image = await documentsApi.content(current, { type: 'image' }).catch(() => null)
+    if (current === id.value) thumb.value = image
+  },
+  { immediate: true },
+)
 
 const signers = computed(() => (detail.value ? signersOf(detail.value) : []))
 const signed = computed(() => signedCount(signers.value))
@@ -83,6 +101,7 @@ async function load() {
       : null
     signable.value = !template || signerSlots(template.signerFields ?? []).length > 0
     description.value = template?.description ?? ''
+    kind.value = template?.shortLabel ?? ''
   } catch (e) {
     error.value = errorMessage(e)
   } finally {
@@ -95,6 +114,7 @@ watch(
   () => {
     pages.value = 0
     description.value = ''
+    kind.value = ''
     void load()
   },
   { immediate: true },
@@ -141,7 +161,7 @@ async function changeStatus(next: (typeof EDITABLE_STATUSES)[number]) {
 </script>
 
 <template>
-  <div class="flex h-full min-h-0 bg-dark-400 text-white">
+  <div class="flex h-full min-h-0 bg-dark-400 text-white max-md:flex-col">
     <PreviewPanel
       :label="detail?.name ?? 'Document'"
       :url="pdfUrl ?? null"
@@ -152,17 +172,27 @@ async function changeStatus(next: (typeof EDITABLE_STATUSES)[number]) {
       :reset-key="id"
       viewer
       closable
-      @close="router.push('/documents')"
+      :class="
+        showPages
+          ? 'max-md:fixed max-md:inset-0 max-md:z-30'
+          : 'max-md:invisible max-md:fixed max-md:inset-0 max-md:-z-10'
+      "
+      @close="showPages ? (showPages = false) : router.push('/documents')"
       @page-count="pages = $event"
     />
 
     <aside
-      class="flex w-110 shrink-0 flex-col gap-5 overflow-y-auto border-l border-dark-600 px-6 py-6"
+      class="flex w-110 shrink-0 flex-col gap-5 overflow-y-auto border-l border-dark-600 px-6 py-6 max-md:min-h-0 max-md:w-full max-md:flex-1 max-md:no-scrollbar max-md:gap-4 max-md:border-0 max-md:p-4 max-md:*:shrink-0"
       aria-label="Document details"
     >
       <p v-if="error" class="rounded-md bg-alert-600 px-3 py-2 text-sm" role="alert">
         Couldn't load this document: {{ error }}
       </p>
+
+      <div class="flex items-center justify-between md:hidden">
+        <RouterLink to="/documents" class="text-sm">‹&nbsp; Documents</RouterLink>
+        <span class="text-xs text-light-500">{{ kind }}</span>
+      </div>
 
       <template v-if="detail">
         <div class="flex items-start justify-between gap-3">
@@ -195,6 +225,22 @@ async function changeStatus(next: (typeof EDITABLE_STATUSES)[number]) {
           {{ linkNote }}
         </p>
 
+        <button
+          type="button"
+          class="flex items-center gap-4 text-left outline-none focus-visible:shadow-focus-ring md:hidden"
+          aria-label="Open the pages"
+          :disabled="!pdf"
+          @click="showPages = true"
+        >
+          <span class="flex aspect-[595/842] w-25 shrink-0 overflow-hidden bg-white">
+            <img v-if="thumbUrl" :src="thumbUrl" alt="" class="size-full object-cover object-top" />
+          </span>
+          <span class="flex flex-col">
+            <span class="text-sm">{{ pages > 0 ? `Page 1 of ${pages}` : 'Pages' }}</span>
+            <span class="text-xs text-light-500">{{ kind }}</span>
+          </span>
+        </button>
+
         <SignerProgress
           v-if="signers.length > 0"
           :signers="signers"
@@ -214,7 +260,8 @@ async function changeStatus(next: (typeof EDITABLE_STATUSES)[number]) {
                 class="flex size-8 shrink-0 items-center justify-center rounded-full bg-overlay"
                 aria-hidden="true"
               >
-                <IconPlus class="size-4" />
+                <IconPlus class="size-4 max-md:hidden" />
+                <IconMail class="size-4 md:hidden" />
               </span>
               <span class="flex min-w-0 flex-1 flex-col">
                 <span class="text-sm font-semi-bold">{{ entry.title }}</span>
@@ -262,7 +309,9 @@ async function changeStatus(next: (typeof EDITABLE_STATUSES)[number]) {
           </UiButton>
         </div>
 
-        <div class="flex items-center justify-end gap-2">
+        <div
+          class="flex items-center justify-end gap-2 max-md:sticky max-md:-bottom-4 max-md:-mx-4 max-md:mt-auto max-md:-mb-4 max-md:bg-dark-500 max-md:p-4 max-md:*:flex-1"
+        >
           <UiButton variant="ghost" :disabled="!pdf" @click="downloadPdf">Download PDF</UiButton>
           <UiButton
             v-if="canSend(detail.status) && signable"

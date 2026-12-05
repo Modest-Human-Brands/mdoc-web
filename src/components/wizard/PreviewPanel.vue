@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import IconFile from '~icons/lucide/file-text'
 import { useElementSize, useTimeoutFn } from '@vueuse/core'
 import {
   computed,
@@ -49,6 +50,7 @@ const emit = defineEmits<{
 
 const PAGE_WIDTH = 520
 const MIN_ZOOM = 50
+const FIT_FLOOR = 25
 const MAX_ZOOM = 200
 const STAGE_PADDING = 24
 
@@ -80,7 +82,8 @@ const fitZoom = computed(() => {
   const byHeight = (stageHeight.value - STAGE_PADDING) / (PAGE_WIDTH * aspect.value)
   const byWidth = (stageWidth.value - STAGE_PADDING) / PAGE_WIDTH
   const fit = Math.floor(Math.min(byHeight, byWidth) * 100)
-  return Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, fit))
+  // A phone is narrower than the smallest zoom step, so fitting may go below it.
+  return Math.min(MAX_ZOOM, Math.max(FIT_FLOOR, fit))
 })
 
 const zoom = computed({
@@ -309,13 +312,21 @@ function onPointerUp(event: PointerEvent) {
     :class="
       viewer
         ? 'flex-row bg-dark-400'
-        : 'flex-col gap-6 rounded-xl border border-dark-600 bg-dark-500 px-8 py-6'
+        : [
+            'flex-col gap-6 rounded-xl border px-8 py-6 max-md:gap-2 max-md:px-4 max-md:py-2',
+            !active && !loading && !error ? 'border-dark-600 bg-dark-500' : 'border-transparent',
+          ]
     "
     aria-label="Document preview"
   >
     <aside
       v-if="viewer"
       class="no-scrollbar flex w-50 shrink-0 flex-col items-center gap-4 overflow-y-auto border-r border-dark-600 px-5 py-5"
+      :class="
+        closable
+          ? 'max-md:absolute max-md:top-2 max-md:left-2 max-md:z-30 max-md:w-auto max-md:rounded-full max-md:border-0 max-md:bg-dark-500 max-md:p-0 max-md:[&>*:not([aria-label=Close])]:hidden'
+          : 'max-md:hidden'
+      "
       aria-label="Pages"
     >
       <slot name="rail-top" />
@@ -350,7 +361,7 @@ function onPointerUp(event: PointerEvent) {
       </button>
     </aside>
     <header v-if="!viewer" class="flex h-4.25 items-center justify-between">
-      <h2 class="text-sm font-bold text-light-400">{{ label }}</h2>
+      <h2 class="text-sm font-semi-bold text-light-400">{{ label }}</h2>
       <Transition
         enter-active-class="transition duration-200 ease-out"
         enter-from-class="opacity-0"
@@ -371,20 +382,22 @@ function onPointerUp(event: PointerEvent) {
       </Transition>
     </header>
 
-    <div class="relative flex min-h-0 flex-1 items-center justify-center">
+    <div class="relative flex min-h-0 min-w-0 flex-1 items-center justify-center">
       <div
         v-if="loading && (url || hasImages)"
         class="absolute inset-x-0 top-0 z-10 h-0.5 animate-pulse bg-accent-400"
         role="progressbar"
         aria-label="Rendering preview"
       />
-      <p
+      <div
         v-if="!active && !error && !loading"
-        class="max-w-64 text-center text-sm text-light-400"
+        class="flex max-w-64 flex-col items-center gap-2 text-center"
         data-testid="preview-empty"
       >
-        Nothing to preview yet. Pick a template on the left to see it here.
-      </p>
+        <IconFile class="size-8 text-light-400" aria-hidden="true" />
+        <p class="text-base font-semi-bold text-white">Nothing to preview yet</p>
+        <p class="text-sm text-light-400">Pick a template on the left to see it here.</p>
+      </div>
       <p v-else-if="!active && loading" class="text-sm text-light-400" role="status">
         Rendering preview…
       </p>
@@ -392,7 +405,7 @@ function onPointerUp(event: PointerEvent) {
       <div
         v-if="active"
         ref="stage"
-        class="no-scrollbar size-full touch-none overflow-auto"
+        class="no-scrollbar size-full touch-none overflow-auto max-md:touch-pan-y"
         :class="zoom > fitZoom ? 'cursor-grab active:cursor-grabbing' : ''"
         data-testid="preview-stage"
         @pointerdown="onPointerDown"
@@ -462,11 +475,14 @@ function onPointerUp(event: PointerEvent) {
         v-if="active && pageCount > 1 && !viewer"
         :model-value="page"
         :pages="pageCount"
-        class="absolute top-1/2 right-4 -translate-y-1/2"
+        class="absolute top-1/2 right-4 -translate-y-1/2 max-md:hidden"
         @update:model-value="goToPage"
       />
 
-      <div v-if="active && $slots.overlay" class="absolute bottom-16 left-1/2 -translate-x-1/2">
+      <div
+        v-if="active && $slots.overlay"
+        class="absolute bottom-16 left-1/2 -translate-x-1/2 max-md:inset-x-0 max-md:bottom-0 max-md:translate-x-0"
+      >
         <slot name="overlay" />
       </div>
 
@@ -474,7 +490,7 @@ function onPointerUp(event: PointerEvent) {
         v-if="active"
         v-model:zoom="zoom"
         :download-disabled="downloading || !url"
-        class="absolute bottom-2 left-1/2 -translate-x-1/2"
+        class="absolute bottom-2 left-1/2 -translate-x-1/2 max-md:hidden"
         @fit="userZoom = null"
         @print="print"
         @download="download"

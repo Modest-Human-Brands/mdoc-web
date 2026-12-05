@@ -9,6 +9,22 @@ export const EDITABLE_STATUSES = ['Plan', 'Draft', 'Ready', 'Delivered'] as cons
 
 export const PAGE_SIZE = 24
 
+/** Date, time and zone, e.g. "9 Oct 2026, 4:12 PM IST". */
+export function formatDateTime(at: Date, timeZone?: string): string {
+  return at
+    .toLocaleString('en-IN', {
+      day: 'numeric',
+      month: 'short',
+      year: 'numeric',
+      hour: 'numeric',
+      minute: '2-digit',
+      hour12: true,
+      timeZoneName: 'short',
+      timeZone,
+    })
+    .replace(/\b([ap])m\b/, (_, half: string) => `${half.toUpperCase()}M`)
+}
+
 export function formatDay(iso: string | undefined): string {
   if (!iso) return ''
   const date = new Date(iso)

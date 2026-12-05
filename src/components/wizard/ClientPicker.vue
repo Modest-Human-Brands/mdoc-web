@@ -1,4 +1,8 @@
 <script setup lang="ts">
+import IconMail from '~icons/lucide/mail'
+import IconMapPin from '~icons/lucide/map-pin'
+import IconPhone from '~icons/lucide/phone'
+import IconUser from '~icons/lucide/user'
 import { NotField, NotForm, useNotForm } from 'notform'
 import { computed, ref } from 'vue'
 
@@ -85,16 +89,23 @@ async function save() {
 
 <template>
   <div class="flex flex-col gap-1.5">
-    <span class="text-sm font-semi-bold text-light-600">Client</span>
     <button
       type="button"
-      class="flex min-h-14 items-center gap-3 rounded-md border border-dark-600 bg-dark-500 px-3 py-2 text-left outline-none hover:bg-dark-600 focus-visible:shadow-focus-ring"
-      :class="selected ? 'border-accent-400' : ''"
+      class="flex min-h-12 items-center gap-2 border py-1 pr-2 text-left outline-none hover:bg-field-hover focus-visible:shadow-focus-ring"
+      :class="
+        selected
+          ? 'rounded-md border-accent-400 bg-field-hover'
+          : 'border-transparent border-b-field-border'
+      "
       @click="openDialog"
     >
+      <span class="flex w-32 shrink-0 items-center gap-2 md:w-42">
+        <IconUser class="size-4 shrink-0 text-white opacity-60" aria-hidden="true" />
+        <span class="text-sm text-light-500">Client</span>
+      </span>
       <template v-if="selected">
         <span
-          class="flex size-8 shrink-0 items-center justify-center rounded-full bg-dark-600 text-xs font-semi-bold text-light-600"
+          class="flex size-7 shrink-0 items-center justify-center rounded-full bg-overlay text-xs font-semi-bold text-white"
           aria-hidden="true"
         >
           {{ clientInitials(selected.name) }}
@@ -105,7 +116,7 @@ async function save() {
         </span>
         <span class="text-xs font-semi-bold text-accent-400">Change</span>
       </template>
-      <span v-else class="flex-1 text-sm text-light-400">Choose or add a client</span>
+      <span v-else class="min-w-0 flex-1 px-2 text-sm text-light-500">Choose or add a client</span>
     </button>
     <p v-if="selected" class="text-xs text-light-400">
       Phone and address are filled in from the client.
@@ -161,11 +172,12 @@ async function save() {
         </div>
       </template>
 
-      <NotForm v-else :form="form" class="flex flex-col gap-3" @submit.prevent="save">
+      <NotForm v-else :form="form" class="flex flex-col gap-1" @submit.prevent="save">
         <NotField v-slot="{ errors, events }" path="name">
           <UiTextField
             v-model="form.values.name"
             label="Name"
+            :icon="IconUser"
             :error="errors[0]?.message"
             @focusout="events.onBlur"
             @input="events.onInput"
@@ -175,6 +187,7 @@ async function save() {
           <UiTextField
             v-model="form.values.email"
             label="Email"
+            :icon="IconMail"
             hint="optional"
             type="email"
             :error="errors[0]?.message"
@@ -182,10 +195,17 @@ async function save() {
             @input="events.onInput"
           />
         </NotField>
-        <UiTextField v-model="form.values.phone" label="Phone" hint="optional" type="tel" />
+        <UiTextField
+          v-model="form.values.phone"
+          label="Phone"
+          :icon="IconPhone"
+          hint="optional"
+          type="tel"
+        />
         <UiTextField
           v-model="form.values.address"
           label="Address"
+          :icon="IconMapPin"
           hint="optional"
           multiline
           :rows="3"

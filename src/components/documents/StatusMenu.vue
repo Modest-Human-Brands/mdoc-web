@@ -41,15 +41,21 @@ function choose(next: EditableStatus) {
       {{ status }}
       <IconChevronDown class="size-3" aria-hidden="true" />
     </button>
+    <div
+      v-if="open"
+      class="fixed inset-0 z-30 bg-black/60 md:hidden"
+      aria-hidden="true"
+      @click="close"
+    />
     <ul
       v-if="open"
-      class="absolute top-8 right-0 z-10 flex w-40 flex-col gap-0.5 rounded-md border border-dark-600 bg-dark-500 p-1.5 shadow-toolbar"
+      class="absolute top-8 right-0 z-10 flex w-40 flex-col gap-0.5 rounded-md border border-dark-600 bg-dark-500 p-1.5 shadow-toolbar max-md:fixed max-md:inset-x-0 max-md:top-auto max-md:bottom-0 max-md:z-40 max-md:w-full max-md:gap-1 max-md:rounded-b-none max-md:rounded-t-2xl max-md:p-4"
       aria-label="Change status"
     >
       <li v-for="option in EDITABLE_STATUSES" :key="option">
         <button
           type="button"
-          class="flex w-full items-center gap-2 rounded-sm px-1 py-0.5 text-left text-sm outline-none hover:bg-dark-600 focus-visible:bg-dark-600"
+          class="flex w-full items-center gap-2 rounded-sm px-1 py-0.5 text-left text-sm outline-none hover:bg-dark-600 focus-visible:bg-dark-600 max-md:px-3 max-md:py-3"
           :class="option === status ? 'text-white' : 'text-light-600'"
           :aria-current="option === status || undefined"
           @click="choose(option)"

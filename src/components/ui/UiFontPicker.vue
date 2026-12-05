@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import IconChevronDown from '~icons/lucide/chevron-down'
+import IconType from '~icons/lucide/type'
 import { useDebounceFn } from '@vueuse/core'
 import { computed, ref, useId, watch } from 'vue'
 
@@ -7,6 +8,7 @@ import type { FontSummary } from '@/api'
 import { DEFAULT_FONT } from '@/domain/organization'
 
 import UiButton from './UiButton.vue'
+import UiFieldRow from '@/components/ui/UiFieldRow.vue'
 import UiDialog from './UiDialog.vue'
 
 const model = defineModel<string>({ required: true })
@@ -96,18 +98,19 @@ watch(
 </script>
 
 <template>
-  <div class="flex min-w-0 flex-col gap-1.5">
-    <span :id="`${id}-label`" class="text-sm font-semi-bold text-light-600">{{ label }}</span>
-    <button
-      type="button"
-      class="flex h-9.5 items-center justify-between gap-2 rounded-md border border-dark-600 bg-dark-500 px-3 text-left text-sm text-white outline-none hover:border-light-400 focus-visible:shadow-focus-ring"
-      :aria-labelledby="`${id}-label ${id}-value`"
-      aria-haspopup="dialog"
-      @click="openChooser"
-    >
-      <span :id="`${id}-value`" class="truncate">{{ model }}</span>
-      <IconChevronDown class="size-3.5 shrink-0 text-light-400" aria-hidden="true" />
-    </button>
+  <div class="flex min-w-0 flex-col">
+    <UiFieldRow :label="label" :icon="IconType" :label-id="`${id}-label`">
+      <button
+        type="button"
+        class="flex h-9 min-w-0 flex-1 items-center justify-between gap-2 rounded-md border border-transparent px-1.75 text-left text-sm text-white outline-none hover:bg-field-hover focus-visible:shadow-focus-ring"
+        :aria-labelledby="`${id}-label ${id}-value`"
+        aria-haspopup="dialog"
+        @click="openChooser"
+      >
+        <span :id="`${id}-value`" class="truncate">{{ model }}</span>
+        <IconChevronDown class="size-3.5 shrink-0 text-light-500" aria-hidden="true" />
+      </button>
+    </UiFieldRow>
     <p v-if="unknown" class="text-xs text-alert-400" role="status">
       The server does not know this font and will use {{ DEFAULT_FONT }}.
     </p>

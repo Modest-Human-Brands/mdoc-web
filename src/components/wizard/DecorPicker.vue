@@ -1,8 +1,10 @@
 <script setup lang="ts">
 import IconChevronDown from '~icons/lucide/chevron-down'
-import { computed, onMounted, ref } from 'vue'
+import IconImage from '~icons/lucide/image'
+import { computed, onMounted, ref, useId, type Component } from 'vue'
 
 import { decorApi, resolveApiUrl, type DecorSummary } from '@/api'
+import UiFieldRow from '@/components/ui/UiFieldRow.vue'
 import { errorMessage } from '@/composables/useTemplates'
 import { recentDecor } from '@/composables/useRecentDecor'
 import { decorKind, describeDecor } from '@/domain/decor'
@@ -30,8 +32,10 @@ const props = defineProps<{
   decorSlot?: string
   hint?: string
   error?: string
+  icon?: Component
 }>()
 
+const id = useId()
 const builtins = ref<DecorSummary[]>([])
 const problem = ref<string | null>(null)
 const open = ref(false)
@@ -64,25 +68,21 @@ function use(value: string) {
 </script>
 
 <template>
-  <div class="flex min-w-0 flex-col gap-1.5">
-    <span class="flex items-end gap-1.5 text-sm font-semi-bold text-light-600">
-      {{ label }}
-      <span v-if="hint" class="text-xs font-regular text-light-400">{{ hint }}</span>
-    </span>
-
-    <button
-      type="button"
-      class="flex h-9.5 items-center gap-2 rounded-md border border-dark-600 bg-dark-500 px-3 text-left text-sm text-white outline-none hover:border-light-400 focus-visible:shadow-focus-ring"
-      :aria-label="`${label}: ${summary}`"
-      aria-haspopup="dialog"
-      @click="open = true"
-    >
-      <img v-if="preview" :src="preview" alt="" class="size-6 shrink-0 rounded-sm object-cover" />
-      <span class="min-w-0 flex-1 truncate">{{ summary }}</span>
-      <IconChevronDown class="size-3.5 shrink-0 text-light-400" aria-hidden="true" />
-    </button>
-
-    <p v-if="error" class="text-xs text-alert-400" role="alert">{{ error }}</p>
+  <div class="flex min-w-0 flex-col">
+    <UiFieldRow :label="label" :icon="icon ?? IconImage" :hint="hint" :error="error" :for="id">
+      <button
+        :id="id"
+        type="button"
+        class="flex h-9 min-w-0 flex-1 items-center gap-2 rounded-md border border-transparent px-1.75 text-left text-sm text-white outline-none hover:bg-field-hover focus-visible:shadow-focus-ring"
+        :aria-label="`${label}: ${summary}`"
+        aria-haspopup="dialog"
+        @click="open = true"
+      >
+        <img v-if="preview" :src="preview" alt="" class="size-6 shrink-0 rounded-sm object-cover" />
+        <span class="min-w-0 flex-1 truncate">{{ summary }}</span>
+        <IconChevronDown class="size-3.5 shrink-0 text-light-500" aria-hidden="true" />
+      </button>
+    </UiFieldRow>
 
     <DecorDialog
       :open="open"

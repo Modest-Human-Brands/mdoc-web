@@ -57,9 +57,13 @@ const logoStyle = computed(() => {
 </script>
 
 <template>
-  <div class="flex gap-5 rounded-md border border-dark-600 bg-dark-500 p-4" data-testid="qr-fields">
+  <div
+    class="flex gap-5 rounded-md border border-dark-600 bg-dark-500 p-4 max-md:flex-col"
+    data-testid="qr-fields"
+  >
     <div class="flex min-w-0 flex-1 flex-col gap-3.5">
       <UiSegmentedControl
+        stacked
         label="Colors"
         :model-value="model.color"
         :options="COLOR_OPTIONS"
@@ -96,6 +100,7 @@ const logoStyle = computed(() => {
       </div>
 
       <UiSegmentedControl
+        stacked
         label="Eye color"
         :model-value="model.eyeColor"
         :options="COLOR_OPTIONS"

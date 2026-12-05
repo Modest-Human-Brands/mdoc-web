@@ -1,7 +1,10 @@
 <script setup lang="ts">
+import IconPalette from '~icons/lucide/palette'
 import { computed, useId } from 'vue'
 
 import { normalizeHex } from '@/domain/organization'
+
+import UiFieldRow from './UiFieldRow.vue'
 
 const model = defineModel<string>({ required: true })
 
@@ -17,14 +20,19 @@ function tidy() {
 </script>
 
 <template>
-  <div class="flex min-w-0 flex-col gap-1.5">
-    <label :for="id" class="text-sm font-semi-bold text-light-600">{{ label }}</label>
+  <UiFieldRow
+    :label="label"
+    :icon="IconPalette"
+    :for="id"
+    :error="invalid ? 'Use a hex colour like #5945EA' : undefined"
+    :error-id="`${id}-error`"
+  >
     <div
-      class="flex h-9.5 items-center gap-2 rounded-md border bg-dark-500 px-2"
+      class="flex h-9 min-w-0 flex-1 items-center gap-2 rounded-md border px-1.75"
       :class="
         invalid
           ? 'border-alert-500'
-          : 'border-dark-600 focus-within:border-accent-400 focus-within:shadow-[inset_0_0_0_0.5px_var(--color-accent-400),var(--shadow-focus-ring)]'
+          : 'border-transparent focus-within:border-accent-400 focus-within:bg-field-hover focus-within:shadow-focus-ring'
       "
     >
       <span class="relative size-5.5 shrink-0 overflow-hidden rounded-sm border border-dark-600">
@@ -51,8 +59,5 @@ function tidy() {
         @blur="tidy"
       />
     </div>
-    <p v-if="invalid" :id="`${id}-error`" class="text-xs text-alert-400" role="alert">
-      Use a hex colour like #5945EA
-    </p>
-  </div>
+  </UiFieldRow>
 </template>

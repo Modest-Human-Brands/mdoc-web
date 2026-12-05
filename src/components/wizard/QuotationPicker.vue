@@ -1,8 +1,10 @@
 <script setup lang="ts">
 import IconChevronDown from '~icons/lucide/chevron-down'
+import IconLink from '~icons/lucide/link'
 import { computed, onMounted, ref, useId } from 'vue'
 
 import { documentsApi, type DocumentListItem } from '@/api'
+import UiFieldRow from '@/components/ui/UiFieldRow.vue'
 import UiTextField from '@/components/ui/UiTextField.vue'
 import { errorMessage } from '@/composables/useTemplates'
 import { formatDay } from '@/domain/documents'
@@ -85,7 +87,7 @@ async function choose(event: Event) {
 
 <template>
   <div v-if="typed" class="flex min-w-0 flex-col gap-1.5">
-    <UiTextField v-model="model" label="From quotation" :error="error" />
+    <UiTextField v-model="model" label="From quotation" :icon="IconLink" :error="error" />
     <button
       v-if="state === 'failed'"
       type="button"
@@ -103,18 +105,17 @@ async function choose(event: Event) {
       Choose a saved quotation
     </button>
   </div>
-  <div v-else class="flex min-w-0 flex-col gap-1.5">
-    <label :for="id" class="text-sm font-semi-bold text-light-600">From quotation</label>
+  <UiFieldRow v-else label="From quotation" :icon="IconLink" :for="id" :error="pickError ?? error">
     <div
-      class="relative flex h-9.5 items-center rounded-md border bg-dark-500 focus-within:border-accent-400 focus-within:shadow-[inset_0_0_0_0.5px_var(--color-accent-400),var(--shadow-focus-ring)]"
-      :class="error || pickError ? 'border-alert-500' : 'border-dark-600'"
+      class="relative flex h-9 min-w-0 flex-1 items-center rounded-md border focus-within:border-accent-400 focus-within:bg-field-hover focus-within:shadow-focus-ring"
+      :class="error || pickError ? 'border-alert-500' : 'border-transparent'"
     >
       <select
         :id="id"
         :value="model ? CURRENT : ''"
         :disabled="state === 'loading' || busy"
         :aria-invalid="error ? true : undefined"
-        class="size-full appearance-none truncate rounded-md bg-transparent pr-8 pl-3 text-sm text-white outline-none"
+        class="size-full appearance-none truncate rounded-md bg-transparent pr-8 pl-1.75 text-sm text-white outline-none"
         @change="choose"
       >
         <option v-if="model" :value="CURRENT" hidden>{{ model }}</option>
@@ -128,12 +129,9 @@ async function choose(event: Event) {
         <option :value="MANUAL" class="bg-dark-500">Enter the number myself</option>
       </select>
       <IconChevronDown
-        class="pointer-events-none absolute right-3 size-3.5 text-light-400"
+        class="pointer-events-none absolute right-2 size-3.5 text-light-500"
         aria-hidden="true"
       />
     </div>
-    <p v-if="pickError || error" class="text-xs text-alert-400" role="alert">
-      {{ pickError ?? error }}
-    </p>
-  </div>
+  </UiFieldRow>
 </template>

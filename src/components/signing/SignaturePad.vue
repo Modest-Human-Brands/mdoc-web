@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import IconPen from '~icons/lucide/pen-line'
 import { ref, useTemplateRef } from 'vue'
 
 import UiSegmentedControl from '@/components/ui/UiSegmentedControl.vue'
@@ -83,6 +84,7 @@ async function onFile(event: Event) {
     <UiSegmentedControl
       v-model="mode"
       label="Signature style"
+      :icon="IconPen"
       :options="[
         { value: 'upload', label: 'Upload' },
         { value: 'draw', label: 'Draw' },
@@ -91,7 +93,9 @@ async function onFile(event: Event) {
     />
 
     <div v-if="mode === 'draw'" class="flex flex-col gap-2">
-      <div class="relative h-35 overflow-hidden rounded-lg bg-white">
+      <div
+        class="relative h-35 overflow-hidden rounded-lg border-2 border-dotted border-light-500 bg-white"
+      >
         <canvas
           ref="canvas"
           width="1008"

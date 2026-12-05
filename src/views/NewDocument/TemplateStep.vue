@@ -41,6 +41,9 @@ async function next() {
   <WizardShell
     :step="0"
     title="Start from a template"
+    :no-preview="!selected"
+    :preview-action="selected ? 'Use this template' : undefined"
+    @preview-action="next"
     subtitle="Pick one to preview it. You can switch any time before filling details."
   >
     <div class="flex flex-wrap gap-2" role="group" aria-label="Filter templates">
@@ -69,7 +72,7 @@ async function next() {
       No templates are registered on the server yet.
     </p>
 
-    <div v-else class="grid grid-cols-3 gap-3">
+    <div v-else class="grid grid-cols-2 gap-3 md:grid-cols-3">
       <UiTemplateCard
         v-for="template in visible"
         :key="template.id"
@@ -88,15 +91,14 @@ async function next() {
       {{ selected ? `${selected.shortLabel} selected` : 'No template selected' }}
     </template>
     <template #actions>
-      <UiButton v-if="selected" variant="ghost" @click="wizard.selectTemplate(null)">
-        Choose another
+      <UiButton :disabled="!selected" @click="next">
+        {{ selected ? 'Continue' : 'Use this template' }}
       </UiButton>
-      <UiButton :disabled="!selected" @click="next">Continue</UiButton>
     </template>
 
     <template #preview>
       <PreviewPanel
-        :label="selected ? `Preview · ${selected.shortLabel} · Sample` : 'Preview'"
+        :label="selected ? `Preview · ${selected.shortLabel} · sample data` : 'Preview'"
         :pages="selected?.pages"
         :url="sampleUrl"
         :download-name="selected ? `${selected.shortLabel} sample` : undefined"

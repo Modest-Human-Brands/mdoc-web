@@ -1,4 +1,17 @@
 <script setup lang="ts">
+import IconAtSign from '~icons/lucide/at-sign'
+import IconBuilding from '~icons/lucide/building-2'
+import IconCalendar from '~icons/lucide/calendar'
+import IconGlobe from '~icons/lucide/globe'
+import IconHash from '~icons/lucide/hash'
+import IconLandmark from '~icons/lucide/landmark'
+import IconLink from '~icons/lucide/link'
+import IconList from '~icons/lucide/list'
+import IconMail from '~icons/lucide/mail'
+import IconMapPin from '~icons/lucide/map-pin'
+import IconMessage from '~icons/lucide/message-circle'
+import IconPhone from '~icons/lucide/phone'
+import IconUser from '~icons/lucide/user'
 import { NotField, NotForm } from 'notform'
 import { computed, onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
@@ -143,23 +156,37 @@ function cancel() {
       <fieldset class="contents" :disabled="!loaded || busy">
         <UiLogoUpload v-model="org.logo" />
 
-        <div class="grid grid-cols-2 gap-3">
-          <UiTextField v-model="org.name" label="Business name" />
-          <UiTextField v-model="org.legalName" label="Legal name" />
+        <div class="flex flex-col">
+          <UiTextField v-model="org.name" :icon="IconBuilding" label="Business name" />
+          <UiTextField v-model="org.legalName" :icon="IconBuilding" label="Legal name" />
         </div>
 
-        <UiTextField v-model="org.address" label="Address" hint="optional" multiline :rows="3" />
+        <UiTextField
+          v-model="org.address"
+          :icon="IconMapPin"
+          label="Address"
+          hint="optional"
+          multiline
+          :rows="3"
+        />
 
-        <div class="grid grid-cols-3 gap-3">
-          <UiSelect v-model="org.entityType" label="Entity" :options="ENTITY_TYPES" />
+        <div class="flex flex-col">
+          <UiSelect
+            v-model="org.entityType"
+            :icon="IconList"
+            label="Entity"
+            :options="ENTITY_TYPES"
+          />
           <UiSelect
             v-model="org.tradeRelationship"
+            :icon="IconList"
             label="Trade relationship"
             :options="TRADE_RELATIONSHIPS"
           />
           <NotField v-slot="{ errors, events }" path="foundedYear">
             <UiTextField
               v-model="org.foundedYear"
+              :icon="IconCalendar"
               label="Founded"
               hint="optional"
               placeholder="2025"
@@ -170,17 +197,24 @@ function cancel() {
           </NotField>
         </div>
 
-        <div class="grid grid-cols-2 gap-3">
-          <UiTextField v-model="org.pan" label="PAN" hint="optional" placeholder="AAAAA0000A" />
+        <div class="flex flex-col">
+          <UiTextField
+            v-model="org.pan"
+            :icon="IconHash"
+            label="PAN"
+            hint="optional"
+            placeholder="AAAAA0000A"
+          />
           <UiTextField
             v-model="org.gstin"
+            :icon="IconHash"
             label="GSTIN"
             hint="optional"
             placeholder="Not registered"
           />
         </div>
 
-        <div class="grid grid-cols-3 gap-3">
+        <div class="flex flex-col">
           <NotField v-slot="{ events }" path="primary">
             <UiColorField v-model="org.primary" label="Primary" @focusout="events.onBlur" />
           </NotField>
@@ -206,17 +240,17 @@ function cancel() {
           :expanded="open === 'bank'"
           @click="toggle('bank')"
         />
-        <div v-if="open === 'bank'" class="grid grid-cols-2 gap-3" data-testid="bank-fields">
-          <UiTextField v-model="org.bank.accountName" label="Account name" />
-          <UiTextField v-model="org.bank.bankName" label="Bank name" />
-          <UiTextField v-model="org.bank.accountNumber" label="Account number" />
-          <UiTextField v-model="org.bank.ifscCode" label="IFSC" />
+        <div v-if="open === 'bank'" class="flex flex-col" data-testid="bank-fields">
+          <UiTextField v-model="org.bank.accountName" :icon="IconUser" label="Account name" />
+          <UiTextField v-model="org.bank.bankName" :icon="IconLandmark" label="Bank name" />
+          <UiTextField v-model="org.bank.accountNumber" :icon="IconHash" label="Account number" />
+          <UiTextField v-model="org.bank.ifscCode" :icon="IconHash" label="IFSC" />
           <UiTextField
             v-model="org.bank.upiId"
+            :icon="IconAtSign"
             label="UPI ID"
             hint="optional"
             placeholder="name@bank"
-            class="col-span-2"
           />
         </div>
 
@@ -227,10 +261,11 @@ function cancel() {
           :expanded="open === 'contact'"
           @click="toggle('contact')"
         />
-        <div v-if="open === 'contact'" class="grid grid-cols-2 gap-3" data-testid="contact-fields">
+        <div v-if="open === 'contact'" class="flex flex-col" data-testid="contact-fields">
           <NotField v-slot="{ errors, events }" path="contactEmail">
             <UiTextField
               v-model="org.contactEmail"
+              :icon="IconMail"
               label="Contact email"
               type="email"
               :error="errors[0]?.message"
@@ -241,6 +276,7 @@ function cancel() {
           <NotField v-slot="{ errors, events }" path="billingEmail">
             <UiTextField
               v-model="org.billingEmail"
+              :icon="IconMail"
               label="Billing email"
               type="email"
               :error="errors[0]?.message"
@@ -248,8 +284,14 @@ function cancel() {
               @input="events.onInput"
             />
           </NotField>
-          <UiTextField v-model="org.phone" label="Phone" type="tel" />
-          <UiTextField v-model="org.whatsapp" label="WhatsApp" type="tel" hint="optional" />
+          <UiTextField v-model="org.phone" :icon="IconPhone" label="Phone" type="tel" />
+          <UiTextField
+            v-model="org.whatsapp"
+            :icon="IconMessage"
+            label="WhatsApp"
+            type="tel"
+            hint="optional"
+          />
         </div>
 
         <UiSectionRow
@@ -259,13 +301,13 @@ function cancel() {
           :expanded="open === 'online'"
           @click="toggle('online')"
         />
-        <div v-if="open === 'online'" class="grid grid-cols-2 gap-3" data-testid="online-fields">
+        <div v-if="open === 'online'" class="flex flex-col" data-testid="online-fields">
           <NotField v-slot="{ errors, events }" path="website">
             <UiTextField
               v-model="org.website"
+              :icon="IconGlobe"
               label="Website"
               placeholder="https://"
-              class="col-span-2"
               :error="errors[0]?.message"
               @focusout="events.onBlur"
               @input="events.onInput"
@@ -279,6 +321,7 @@ function cancel() {
           >
             <UiTextField
               v-model="org.socials[key]"
+              :icon="IconLink"
               :label="SOCIAL_LABELS[key]"
               placeholder="https://"
               :error="errors[0]?.message"

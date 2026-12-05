@@ -7,7 +7,9 @@ defineProps<{
 </script>
 
 <template>
-  <section class="flex w-full flex-col gap-4 rounded-2xl border border-dark-600 bg-dark-500 p-8">
+  <section
+    class="flex w-full flex-col gap-4 rounded-2xl border border-dark-600 bg-dark-500 p-8 max-md:p-6"
+  >
     <p class="font-mono text-xs tracking-widest text-light-500 uppercase">{{ eyebrow }}</p>
     <h1 class="text-xl font-semi-bold break-words">{{ title }}</h1>
     <p class="text-base break-words text-light-600"><slot name="text" /></p>

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import IconUser from '~icons/lucide/user'
 import { computed, reactive, ref, watch } from 'vue'
 
 import UiButton from '@/components/ui/UiButton.vue'
@@ -65,6 +66,7 @@ function submitWithToken() {
     <SignaturePad v-model="signature" />
 
     <UiTextField
+      :icon="IconUser"
       v-for="field in plan.textFields"
       :key="field.id"
       v-model="texts[field.id]"

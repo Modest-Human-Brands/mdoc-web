@@ -1,4 +1,9 @@
 <script setup lang="ts">
+import IconChevronDown from '~icons/lucide/chevron-down'
+import IconClock from '~icons/lucide/clock'
+import IconMail from '~icons/lucide/mail'
+import IconTag from '~icons/lucide/tag'
+import IconUser from '~icons/lucide/user'
 import IconPdf from '~icons/lucide/file-text'
 import { useClipboard, useObjectUrl } from '@vueuse/core'
 import { NotArrayField, NotField, NotForm, useNotForm } from 'notform'
@@ -7,6 +12,7 @@ import { useRoute, useRouter } from 'vue-router'
 
 import { ApiError, documentsApi, fetchTemplateDetail, signingApi, type DocumentDetail } from '@/api'
 import UiAddButton from '@/components/ui/UiAddButton.vue'
+import UiFieldRow from '@/components/ui/UiFieldRow.vue'
 import UiButton from '@/components/ui/UiButton.vue'
 import UiTextField from '@/components/ui/UiTextField.vue'
 import PreviewPanel from '@/components/wizard/PreviewPanel.vue'
@@ -147,7 +153,7 @@ async function send() {
 </script>
 
 <template>
-  <div class="flex h-full min-h-0 bg-dark-400 text-white">
+  <div class="flex h-full min-h-0 bg-dark-400 text-white max-md:flex-col">
     <PreviewPanel
       :label="detail?.name ?? 'Document'"
       :url="pdfUrl ?? null"
@@ -156,11 +162,12 @@ async function send() {
       :reset-key="id"
       viewer
       closable
+      class="max-md:hidden"
       @close="router.push(`/documents/${id}`)"
     />
 
     <aside
-      class="flex w-105 shrink-0 flex-col gap-5 overflow-y-auto border-l border-dark-600 px-6 py-6"
+      class="flex w-105 shrink-0 flex-col gap-5 overflow-y-auto border-l border-dark-600 px-6 py-6 max-md:min-h-0 max-md:w-full max-md:flex-1 max-md:border-0 max-md:p-4 max-md:*:shrink-0"
       aria-label="Send for signature"
     >
       <div class="flex flex-col gap-1">
@@ -271,7 +278,7 @@ async function send() {
               <div
                 v-for="item in items"
                 :key="item.key"
-                class="flex flex-col gap-2 rounded-lg border border-dark-600 p-3"
+                class="flex flex-col rounded-lg border border-dark-600 p-2.5"
               >
                 <div class="flex items-center justify-between text-xs">
                   <span class="rounded-full bg-dark-600 px-2 py-0.5 font-semi-bold">
@@ -290,16 +297,18 @@ async function send() {
                   <UiTextField
                     v-model="form.values.signers[item.index]!.name"
                     label="Name"
+                    :icon="IconUser"
                     :error="errors[0]?.message"
                     @focusout="events.onBlur"
                     @input="events.onInput"
                   />
                 </NotField>
-                <div class="grid grid-cols-2 gap-2">
+                <div class="flex flex-col">
                   <NotField v-slot="{ errors, events }" :path="`signers.${item.index}.email`">
                     <UiTextField
                       v-model="form.values.signers[item.index]!.email"
                       label="Email"
+                      :icon="IconMail"
                       type="email"
                       :error="errors[0]?.message"
                       @focusout="events.onBlur"
@@ -309,6 +318,7 @@ async function send() {
                   <UiTextField
                     v-model="form.values.signers[item.index]!.role"
                     label="Role"
+                    :icon="IconTag"
                     :readonly="fixed"
                   />
                 </div>
@@ -320,21 +330,30 @@ async function send() {
             </div>
           </NotArrayField>
 
-          <label class="flex flex-col gap-1.5 text-sm font-semi-bold text-light-600">
-            Link expires after
-            <select
-              v-model="form.values.expiresInDays"
-              class="h-9.5 rounded-md border border-dark-600 bg-dark-500 px-3 text-sm text-white outline-none focus:border-accent-400"
+          <UiFieldRow label="Link expires after" :icon="IconClock" for="link-expiry">
+            <div
+              class="relative flex h-9 min-w-0 flex-1 items-center rounded-md border border-transparent focus-within:border-accent-400 focus-within:bg-field-hover focus-within:shadow-focus-ring"
             >
-              <option
-                v-for="option in EXPIRY_OPTIONS"
-                :key="option.days"
-                :value="String(option.days)"
+              <select
+                id="link-expiry"
+                v-model="form.values.expiresInDays"
+                class="size-full appearance-none rounded-md bg-transparent pr-8 pl-1.75 text-sm text-white outline-none"
               >
-                {{ option.label }}
-              </option>
-            </select>
-          </label>
+                <option
+                  v-for="option in EXPIRY_OPTIONS"
+                  :key="option.days"
+                  :value="String(option.days)"
+                  class="bg-dark-500"
+                >
+                  {{ option.label }}
+                </option>
+              </select>
+              <IconChevronDown
+                class="pointer-events-none absolute right-2 size-3.5 text-light-500"
+                aria-hidden="true"
+              />
+            </div>
+          </UiFieldRow>
         </NotForm>
 
         <div v-if="sendError" class="rounded-md bg-alert-600 px-3 py-2 text-sm" role="alert">

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import IconPdf from '~icons/lucide/file-text'
 import { computed, ref } from 'vue'
 import { useRouter } from 'vue-router'
 
@@ -16,7 +17,7 @@ import { STEPS, useWizardStore } from '@/stores/wizard'
 const router = useRouter()
 const wizard = useWizardStore()
 
-const label = computed(() => wizard.template?.label ?? 'Document')
+const label = computed(() => wizard.template?.shortLabel ?? 'Document')
 const fileName = computed(() => (wizard.document ? pdfFileName(wizard.document.name) : ''))
 const meta = computed(() =>
   `A4 · ${formatBytes(wizard.document?.sizeBytes ?? -1)}`.replace(/ · $/, ''),
@@ -56,10 +57,10 @@ const signable = computed(
   >
     <div class="flex h-16.5 items-center gap-3 rounded-lg border border-dark-600 bg-dark-500 p-3">
       <span
-        class="flex size-10 shrink-0 items-center justify-center rounded-md bg-dark-600 text-2xs font-bold tracking-wide text-light-600"
+        class="flex size-10 shrink-0 items-center justify-center rounded-md bg-overlay text-light-600"
         aria-hidden="true"
       >
-        PDF
+        <IconPdf class="size-5" />
       </span>
       <span class="flex min-w-0 flex-1 flex-col gap-0.5">
         <span class="truncate text-sm font-semi-bold text-white">{{ fileName }}</span>

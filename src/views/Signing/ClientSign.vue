@@ -22,7 +22,7 @@ import UiButton from '@/components/ui/UiButton.vue'
 import PreviewPanel from '@/components/wizard/PreviewPanel.vue'
 import { errorMessage } from '@/composables/useTemplates'
 import { issuerChain } from '@/domain/certificates'
-import { documentMeta, formatDay, signersOf, userNameOf } from '@/domain/documents'
+import { documentMeta, formatDateTime, formatDay, signersOf, userNameOf } from '@/domain/documents'
 import { pdfFileName, saveBlob } from '@/domain/download'
 import { linkExpiry, parseSigningLink } from '@/domain/signers'
 import {
@@ -53,6 +53,7 @@ const myFields = ref<SignerField[]>([])
 const dialogOpen = ref(false)
 const busy = ref(false)
 const failure = ref<string | null>(null)
+const asSentence = (text: string) => (/[.!?]$/.test(text.trim()) ? text.trim() : `${text.trim()}.`)
 const signStage = ref<'idle' | 'signing' | 'failed'>('idle')
 const signStep = ref<1 | 2>(1)
 let lastFields: Record<string, string> = {}
@@ -105,9 +106,7 @@ function nextField() {
 const waiting = computed(() => waitingOn(signers.value, session.value?.signerEmail ?? ''))
 const signedOn = computed(() => {
   const at = signedAt.value ?? (me.value?.signedAt ? new Date(me.value.signedAt) : null)
-  return at && !Number.isNaN(at.getTime())
-    ? at.toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' })
-    : ''
+  return at && !Number.isNaN(at.getTime()) ? formatDateTime(at) : ''
 })
 
 /** The link itself is bad (expired, altered or for another document), as opposed to this device failing to reach it. */
@@ -217,8 +216,9 @@ async function downloadSigned() {
 
 <template>
   <div class="flex h-full min-h-0 flex-col bg-dark-400 text-white">
-    <div v-if="state === 'signing' && detail" class="flex min-h-0 flex-1">
+    <div v-if="state === 'signing' && detail" class="flex min-h-0 flex-1 max-md:flex-col">
       <PreviewPanel
+        class="max-md:min-h-0"
         ref="preview"
         :label="detail.name"
         :url="pdfUrl ?? null"
@@ -233,7 +233,7 @@ async function downloadSigned() {
         </template>
         <template #overlay>
           <div
-            class="flex items-center gap-4 rounded-xl border border-dark-600 bg-dark-500 py-3 pr-3 pl-5 whitespace-nowrap shadow-toolbar"
+            class="flex items-center gap-4 rounded-xl border border-dark-600 bg-dark-500 py-3 pr-3 pl-5 whitespace-nowrap shadow-toolbar max-md:justify-between max-md:rounded-none max-md:border-x-0 max-md:border-b-0 max-md:p-4"
           >
             <span class="text-sm" role="status">
               {{
@@ -248,10 +248,13 @@ async function downloadSigned() {
         </template>
       </PreviewPanel>
       <aside
-        class="flex w-110 shrink-0 flex-col gap-5 overflow-y-auto border-l border-dark-600 px-6 py-6"
+        class="flex w-110 shrink-0 flex-col gap-5 overflow-y-auto border-l border-dark-600 px-6 py-6 max-md:order-first max-md:w-full max-md:gap-3 max-md:overflow-visible max-md:border-0 max-md:p-4 max-md:pb-2"
         aria-label="Signing details"
       >
-        <p class="text-xs text-light-500">Signing as {{ meName }}</p>
+        <div class="flex items-center justify-between gap-3">
+          <BrandMark class="md:hidden" />
+          <p class="text-xs text-light-500 max-md:text-sm">Signing as {{ meName }}</p>
+        </div>
         <div class="flex items-start justify-between gap-3">
           <h1 class="min-w-0 text-lg font-semi-bold break-words">{{ detail.name }}</h1>
           <span
@@ -260,25 +263,29 @@ async function downloadSigned() {
             Awaiting you
           </span>
         </div>
-        <p v-if="template?.description" class="text-sm text-light-500">
+        <p v-if="template?.description" class="text-sm text-light-500 max-md:hidden">
           {{ template.description }}
         </p>
-        <p class="flex items-center gap-2 text-xs font-semi-bold text-light-500">
+        <p class="flex items-center gap-2 text-xs font-semi-bold text-light-500 max-md:hidden">
           <IconPdf class="size-5 shrink-0" aria-hidden="true" />
           {{ documentMeta(detail, pages) }}
         </p>
-        <SignerProgress :signers="signers" :next-index="positionOf(session?.signerEmail) - 1" />
+        <SignerProgress
+          class="max-md:[&_ol]:hidden max-md:[&_ul]:hidden"
+          :signers="signers"
+          :next-index="positionOf(session?.signerEmail) - 1"
+        />
       </aside>
     </div>
 
     <template v-else>
-      <header class="flex items-center justify-between px-8 py-6">
+      <header class="flex items-center justify-between px-8 py-6 max-md:px-4 max-md:py-4">
         <BrandMark />
         <span v-if="meName" class="text-sm text-light-600">Signing as {{ meName }}</span>
       </header>
 
-      <main class="flex min-h-0 flex-1 flex-col items-center overflow-y-auto px-6">
-        <div class="my-auto flex w-full max-w-140 flex-col py-6">
+      <main class="flex min-h-0 flex-1 flex-col items-center overflow-y-auto px-6 max-md:px-4">
+        <div class="my-auto flex w-full max-w-140 flex-col py-6 max-md:mt-0 max-md:py-2">
           <p v-if="state === 'loading'" class="text-center text-sm text-light-500" role="status">
             Opening your signing link…
           </p>
@@ -300,8 +307,8 @@ async function downloadSigned() {
             title="We couldn't open this link"
           >
             <template #text>
-              {{ failure || 'Please check your connection and try again.' }} Your link is still
-              valid.
+              {{ asSentence(failure || 'Please check your connection and try again') }} Your link is
+              still valid.
             </template>
             <UiButton @click="init">Try again</UiButton>
           </SigningCard>
@@ -395,7 +402,7 @@ async function downloadSigned() {
           </SigningCard>
 
           <p
-            v-if="failure && signStage === 'idle'"
+            v-if="failure && signStage === 'idle' && state !== 'error'"
             class="mt-3 text-xs text-alert-400"
             role="alert"
           >

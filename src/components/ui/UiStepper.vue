@@ -18,7 +18,10 @@ defineProps<{
         :class="index === current ? 'text-white' : 'text-light-400'"
         :aria-current="index === current ? 'step' : undefined"
       >
-        {{ index < current ? '✓  ' : `${index + 1} ` }}{{ label }}
+        {{ index < current ? '✓  ' : `${index + 1} ` }}{{ label.split(' &')[0]
+        }}<span v-if="label.includes(' &')" class="max-md:hidden"
+          >&nbsp;&amp;{{ label.split(' &')[1] }}</span
+        >
       </span>
     </li>
   </ol>

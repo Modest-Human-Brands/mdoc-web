@@ -2,6 +2,7 @@
 import { nextTick, ref, useTemplateRef, watch } from 'vue'
 
 import { documentsApi } from '@/api'
+import UiButton from '@/components/ui/UiButton.vue'
 import { errorMessage } from '@/composables/useTemplates'
 
 const MAX_LENGTH = 200
@@ -72,7 +73,7 @@ async function save() {
         @keydown.esc.prevent="cancel"
         @blur="!saving && !error && cancel()"
       />
-      <span class="shrink-0 text-xs text-light-400">
+      <span class="shrink-0 text-xs text-light-400 max-md:hidden">
         {{ saving ? 'Saving…' : 'Enter saves · Esc cancels' }}
       </span>
     </div>
@@ -88,6 +89,11 @@ async function save() {
       </button>
       <span v-else class="break-words">{{ name }}</span>
     </h1>
+    <!-- mousedown is held back so the input keeps focus and its blur doesn't cancel the tap. -->
+    <div v-if="editing" class="flex justify-end gap-2 md:hidden">
+      <UiButton variant="ghost" @mousedown.prevent @click="cancel">Cancel</UiButton>
+      <UiButton :disabled="saving" @mousedown.prevent @click="save">Save</UiButton>
+    </div>
     <p v-if="error" class="text-xs text-alert-400" role="alert">{{ error }}</p>
   </div>
 </template>

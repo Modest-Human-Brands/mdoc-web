@@ -13,7 +13,11 @@
   --color-dark-600: #3b3440;
   --color-overlay: #2e2e32;
 
-  --color-light-400: #867e8e;
+  --color-field-bg: rgb(255 255 255 / 0.05);
+  --color-field-hover: rgb(255 255 255 / 0.08);
+  --color-field-border: rgb(255 255 255 / 0.1);
+
+  --color-light-400: #9d96a5;
   --color-light-500: #98989f;
   --color-light-600: #e5e4e7;
   --color-light-700: #e5e4e7;

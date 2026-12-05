@@ -1,11 +1,15 @@
 <script setup lang="ts">
-import { useId } from 'vue'
+import IconText from '~icons/lucide/text'
+import { useId, type Component } from 'vue'
+
+import UiFieldRow from './UiFieldRow.vue'
 
 const model = defineModel<string>({ default: '' })
 
 withDefaults(
   defineProps<{
     label: string
+    icon?: Component
     hint?: string
     placeholder?: string
     suffix?: string
@@ -17,7 +21,7 @@ withDefaults(
     rows?: number
     error?: string
   }>(),
-  { type: 'text', rows: 5 },
+  { type: 'text', rows: 3, icon: undefined },
 )
 
 const emit = defineEmits<{ badge: [] }>()
@@ -25,20 +29,24 @@ const id = useId()
 </script>
 
 <template>
-  <div class="flex min-w-0 flex-col gap-1.5">
-    <label :for="id" class="flex items-end gap-1.5 text-sm font-semi-bold text-light-600">
-      {{ label }}
-      <span v-if="hint" class="text-xs font-regular text-light-400">{{ hint }}</span>
-    </label>
+  <UiFieldRow
+    :label="label"
+    :icon="icon ?? IconText"
+    :hint="hint"
+    :error="error"
+    :for="id"
+    :error-id="`${id}-error`"
+    :top="multiline"
+  >
     <div
-      class="flex gap-2 rounded-md border px-3 transition-shadow"
+      class="flex min-w-0 flex-1 gap-2 rounded-md border px-1.75 transition-colors"
       :class="[
-        multiline ? 'items-start py-2.5' : 'h-9.5 items-center',
+        multiline ? 'min-h-18 items-start py-1.75' : 'h-9 items-center',
         error
-          ? 'border-alert-500 bg-dark-500'
+          ? 'border-alert-500'
           : readonly
-            ? 'border-dark-600 bg-dark-400'
-            : 'border-dark-600 bg-dark-500 focus-within:border-accent-400 focus-within:shadow-[inset_0_0_0_0.5px_var(--color-accent-400),var(--shadow-focus-ring)]',
+            ? 'border-transparent'
+            : 'border-transparent focus-within:border-accent-400 focus-within:bg-field-hover focus-within:shadow-focus-ring',
       ]"
     >
       <textarea
@@ -50,7 +58,7 @@ const id = useId()
         :readonly="readonly"
         :aria-invalid="error ? true : undefined"
         :aria-describedby="error ? `${id}-error` : undefined"
-        class="min-w-0 flex-1 resize-y bg-transparent text-sm text-white outline-none placeholder:text-light-400"
+        class="min-w-0 flex-1 resize-y bg-transparent text-sm text-white outline-none placeholder:text-light-500"
       />
       <input
         v-else
@@ -61,19 +69,18 @@ const id = useId()
         :readonly="readonly"
         :aria-invalid="error ? true : undefined"
         :aria-describedby="error ? `${id}-error` : undefined"
-        class="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-light-400"
-        :class="[numeric ? 'text-right' : '', readonly ? 'text-light-500' : 'text-white']"
+        class="min-w-0 flex-1 bg-transparent text-sm text-white outline-none placeholder:text-light-500"
+        :class="numeric ? 'text-right' : ''"
       />
       <span v-if="suffix" class="shrink-0 text-xs text-light-400">{{ suffix }}</span>
       <button
         v-if="badge"
         type="button"
-        class="shrink-0 rounded-sm bg-dark-600 px-2 py-0.5 text-xs font-semi-bold text-light-500 hover:text-white"
+        class="shrink-0 rounded-sm bg-overlay px-2 py-0.5 text-xs font-semi-bold text-light-500 hover:text-white"
         @click="emit('badge')"
       >
         {{ badge }}
       </button>
     </div>
-    <p v-if="error" :id="`${id}-error`" class="text-xs text-alert-400" role="alert">{{ error }}</p>
-  </div>
+  </UiFieldRow>
 </template>

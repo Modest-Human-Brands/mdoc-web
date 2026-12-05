@@ -1,4 +1,8 @@
 <script setup lang="ts">
+import IconLink from '~icons/lucide/link'
+import IconOrder from '~icons/lucide/list-ordered'
+import IconTag from '~icons/lucide/tag'
+import IconText from '~icons/lucide/text'
 import { useDebounceFn } from '@vueuse/core'
 import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
@@ -176,21 +180,22 @@ const contentStatus = computed(() => {
       </RouterLink>
     </header>
 
-    <div class="flex min-h-0 flex-1 gap-6 overflow-auto border-t border-dark-600 px-6 py-6">
+    <div
+      class="flex min-h-0 flex-1 gap-6 overflow-auto border-t border-dark-600 px-6 py-6 max-md:flex-col max-md:px-4"
+    >
       <p v-if="loading" class="text-sm text-light-400">Loading term…</p>
       <p v-else-if="loadError" class="text-sm text-alert-400" role="alert">{{ loadError }}</p>
       <template v-else>
-        <section class="flex min-w-0 flex-1 flex-col gap-3" aria-label="Wording">
-          <div class="flex items-baseline justify-between">
-            <h2 class="text-xl font-bold tracking-tight">
-              {{ isNew ? 'New term' : form.title || 'Term' }}
-            </h2>
-            <span v-if="version !== null" class="text-xs text-light-400">
+        <section class="flex min-w-0 flex-1 flex-col gap-3 max-md:flex-none" aria-label="Wording">
+          <h2 class="text-xl font-semi-bold tracking-tight">
+            {{ isNew ? 'New term' : form.title || 'Term' }}
+          </h2>
+          <p class="text-xs text-light-400">
+            <span v-if="version !== null">
               Version {{ version }}
               <span v-if="contentStatus" role="status"> · {{ contentStatus }}</span>
+              ·
             </span>
-          </div>
-          <p class="text-xs text-light-400">
             Terms are numbered automatically in the PDF, so don’t number them here.
           </p>
           <p v-if="isNew" class="text-sm text-light-400">
@@ -206,20 +211,21 @@ const contentStatus = computed(() => {
         </section>
 
         <form
-          class="flex w-96 shrink-0 flex-col gap-4"
+          class="flex w-96 shrink-0 flex-col gap-1 max-md:w-full"
           aria-label="Details"
           novalidate
           @submit.prevent="saveDetails"
         >
-          <UiTextField v-model="form.title" label="Title" :error="errors.title" />
+          <UiTextField v-model="form.title" label="Title" :icon="IconText" :error="errors.title" />
           <UiTextField
             v-model="form.slug"
             label="Slug"
+            :icon="IconLink"
             :readonly="!isNew"
             :error="errors.slug"
             @update:model-value="slugTouched = true"
           />
-          <UiTextField v-model="form.type" label="Type" hint="optional" />
+          <UiTextField v-model="form.type" label="Type" :icon="IconTag" hint="optional" />
           <UiSelect
             v-if="!isNew"
             :model-value="form.status"
@@ -232,7 +238,13 @@ const contentStatus = computed(() => {
               }
             "
           />
-          <UiTextField v-model="form.order" label="Order" numeric :error="errors.order" />
+          <UiTextField
+            v-model="form.order"
+            label="Order"
+            :icon="IconOrder"
+            numeric
+            :error="errors.order"
+          />
 
           <TermTemplates :model-value="lists" @update:model-value="setLists" />
 

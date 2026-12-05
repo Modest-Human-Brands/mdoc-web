@@ -100,7 +100,13 @@ const title = computed(() => result.value?.title ?? 'Verify PDF signature')
       class="flex cursor-pointer flex-col items-center gap-1 rounded-md border bg-dark-400 px-4 py-9 text-center focus-within:shadow-focus-ring"
       :class="isOverDropZone ? 'border-accent-400' : 'border-dark-600'"
     >
-      <input type="file" accept="application/pdf,.pdf" class="sr-only" @change="onInput" />
+      <input
+        ref="picker"
+        type="file"
+        accept="application/pdf,.pdf"
+        class="sr-only"
+        @change="onInput"
+      />
       <span class="text-sm font-semi-bold break-all">
         {{ file ? file.name : 'Drop a signed PDF here, or browse' }}
       </span>
@@ -114,7 +120,7 @@ const title = computed(() => result.value?.title ?? 'Verify PDF signature')
         {{ result ? 'Close' : 'Cancel' }}
       </UiButton>
       <UiButton v-if="result" @click="reset">Verify another</UiButton>
-      <UiButton v-else :disabled="!file || busy" @click="verify">
+      <UiButton v-else :disabled="busy" @click="file ? verify() : picker?.click()">
         {{ busy ? 'Verifying…' : 'Verify' }}
       </UiButton>
     </div>

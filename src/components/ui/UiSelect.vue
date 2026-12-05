@@ -1,36 +1,39 @@
 <script setup lang="ts" generic="T extends string">
 import IconChevronDown from '~icons/lucide/chevron-down'
-import { useId } from 'vue'
+import IconList from '~icons/lucide/list'
+import { useId, type Component } from 'vue'
+
+import UiFieldRow from './UiFieldRow.vue'
 
 const model = defineModel<T>({ required: true })
 
 defineProps<{
   label: string
   options: readonly T[]
+  icon?: Component
 }>()
 
 const id = useId()
 </script>
 
 <template>
-  <div class="flex min-w-0 flex-col gap-1.5">
-    <label :for="id" class="text-sm font-semi-bold text-light-600">{{ label }}</label>
+  <UiFieldRow :label="label" :icon="icon ?? IconList" :for="id">
     <div
-      class="relative flex h-9.5 items-center rounded-md border border-dark-600 bg-dark-500 focus-within:border-accent-400 focus-within:shadow-[inset_0_0_0_0.5px_var(--color-accent-400),var(--shadow-focus-ring)]"
+      class="relative flex h-9 min-w-0 flex-1 items-center rounded-md border border-transparent focus-within:border-accent-400 focus-within:bg-field-hover focus-within:shadow-focus-ring"
     >
       <select
         :id="id"
         v-model="model"
-        class="size-full appearance-none rounded-md bg-transparent pr-8 pl-3 text-sm text-white outline-none"
+        class="size-full appearance-none truncate rounded-md bg-transparent pr-8 pl-1.75 text-sm text-white outline-none"
       >
         <option v-for="option in options" :key="option" :value="option" class="bg-dark-500">
           {{ option }}
         </option>
       </select>
       <IconChevronDown
-        class="pointer-events-none absolute right-3 size-3.5 text-light-400"
+        class="pointer-events-none absolute right-2 size-3.5 text-light-500"
         aria-hidden="true"
       />
     </div>
-  </div>
+  </UiFieldRow>
 </template>

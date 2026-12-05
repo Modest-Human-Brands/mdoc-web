@@ -18,7 +18,7 @@ const wizard = useWizardStore()
 const creating = ref(false)
 const createError = ref<string | null>(null)
 
-const label = computed(() => wizard.template?.label ?? 'Document')
+const label = computed(() => wizard.template?.shortLabel ?? 'Document')
 
 const note = computed(() => {
   const [first, ...rest] = wizard.problems

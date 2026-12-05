@@ -144,9 +144,12 @@ onMounted(loadDefaultsSource)
       </div>
     </header>
 
-    <div class="flex min-h-0 flex-1 overflow-auto border-t border-dark-600">
-      <section class="flex min-w-0 flex-1 flex-col gap-4 px-6 py-6" aria-label="Terms">
-        <h2 class="text-xl font-bold tracking-tight">Terms</h2>
+    <div class="flex min-h-0 flex-1 overflow-auto border-t border-dark-600 max-md:flex-col">
+      <section
+        class="flex min-w-0 flex-1 flex-col gap-4 px-6 py-6 max-md:flex-none max-md:px-4"
+        aria-label="Terms"
+      >
+        <h2 class="text-xl font-semi-bold tracking-tight">Terms</h2>
         <p class="text-sm text-light-400">
           Reusable wording that is picked, not typed, when a document is created.
         </p>
@@ -166,56 +169,62 @@ onMounted(loadDefaultsSource)
 
         <p v-if="loading" class="text-sm text-light-400">Loading terms…</p>
         <p v-else-if="visible.length === 0" class="text-sm text-light-400">No terms here yet.</p>
-        <table v-else class="w-full text-left text-sm">
-          <thead class="text-xs text-light-400">
-            <tr class="border-b border-dark-600">
-              <th class="py-2 pr-3 font-semi-bold">Title</th>
-              <th class="py-2 pr-3 font-semi-bold">Type</th>
-              <th class="py-2 pr-3 font-semi-bold">Status</th>
-              <th class="py-2 pr-3 font-semi-bold">Applies to</th>
-              <th class="py-2 pr-3 font-semi-bold">Default for</th>
-              <th class="py-2 pr-3 font-semi-bold">Required for</th>
-              <th class="py-2 pr-3 font-semi-bold">Version</th>
-              <th class="py-2 font-semi-bold"><span class="sr-only">Actions</span></th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="term in visible" :key="term.slug" class="border-b border-dark-600 align-top">
-              <td class="py-3 pr-3">
-                <RouterLink
-                  :to="`/terms/${encodeURIComponent(term.slug)}`"
-                  class="font-semi-bold text-white hover:underline"
-                >
-                  {{ term.title }}
-                </RouterLink>
-              </td>
-              <td class="py-3 pr-3 text-light-500">{{ term.type || '—' }}</td>
-              <td class="py-3 pr-3" :class="termStatusTone(term.status)">{{ term.status }}</td>
-              <td class="py-3 pr-3 text-light-500">{{ listLabels(term.appliesTo, 'Any') }}</td>
-              <td class="py-3 pr-3 text-light-500">{{ listLabels(term.defaultFor) }}</td>
-              <td class="py-3 pr-3 text-light-500">{{ listLabels(term.requiredFor) }}</td>
-              <td class="py-3 pr-3 text-light-500">v{{ term.version }}</td>
-              <td class="py-3 text-right">
-                <button
-                  v-if="term.status !== 'Archive'"
-                  type="button"
-                  class="text-xs font-semi-bold text-light-400 hover:text-alert-400"
-                  :aria-label="`Archive ${term.title}`"
-                  @click="archiving = term"
-                >
-                  Archive
-                </button>
-              </td>
-            </tr>
-          </tbody>
-        </table>
+        <div v-else class="overflow-x-auto">
+          <table class="w-full text-left text-sm max-md:min-w-180">
+            <thead class="text-xs text-light-400">
+              <tr class="border-b border-dark-600">
+                <th class="py-2 pr-3 font-semi-bold">Title</th>
+                <th class="py-2 pr-3 font-semi-bold">Type</th>
+                <th class="py-2 pr-3 font-semi-bold">Status</th>
+                <th class="py-2 pr-3 font-semi-bold">Applies to</th>
+                <th class="py-2 pr-3 font-semi-bold">Default for</th>
+                <th class="py-2 pr-3 font-semi-bold">Required for</th>
+                <th class="py-2 pr-3 font-semi-bold">Version</th>
+                <th class="py-2 font-semi-bold"><span class="sr-only">Actions</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr
+                v-for="term in visible"
+                :key="term.slug"
+                class="border-b border-dark-600 align-top"
+              >
+                <td class="py-3 pr-3">
+                  <RouterLink
+                    :to="`/terms/${encodeURIComponent(term.slug)}`"
+                    class="font-semi-bold text-white hover:underline"
+                  >
+                    {{ term.title }}
+                  </RouterLink>
+                </td>
+                <td class="py-3 pr-3 text-light-500">{{ term.type || '—' }}</td>
+                <td class="py-3 pr-3" :class="termStatusTone(term.status)">{{ term.status }}</td>
+                <td class="py-3 pr-3 text-light-500">{{ listLabels(term.appliesTo, 'Any') }}</td>
+                <td class="py-3 pr-3 text-light-500">{{ listLabels(term.defaultFor) }}</td>
+                <td class="py-3 pr-3 text-light-500">{{ listLabels(term.requiredFor) }}</td>
+                <td class="py-3 pr-3 text-light-500">v{{ term.version }}</td>
+                <td class="py-3 text-right">
+                  <button
+                    v-if="term.status !== 'Archive'"
+                    type="button"
+                    class="text-xs font-semi-bold text-light-400 hover:text-alert-400"
+                    :aria-label="`Archive ${term.title}`"
+                    @click="archiving = term"
+                  >
+                    Archive
+                  </button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
       </section>
 
       <aside
-        class="flex w-96 shrink-0 flex-col gap-4 border-l border-dark-600 p-6"
+        class="flex w-96 shrink-0 flex-col gap-4 border-l border-dark-600 p-6 max-md:w-full max-md:border-t max-md:border-l-0 max-md:p-4"
         aria-label="Default terms"
       >
-        <h2 class="text-lg font-bold">Default terms</h2>
+        <h2 class="text-lg font-semi-bold">Default terms</h2>
         <p class="text-xs text-light-400">
           The set pre-selected on new documents. Required terms stay on.
         </p>

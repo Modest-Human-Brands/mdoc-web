@@ -11,6 +11,7 @@ import UiSegmentedControl from '@/components/ui/UiSegmentedControl.vue'
 import UiSelect from '@/components/ui/UiSelect.vue'
 import UiTextField from '@/components/ui/UiTextField.vue'
 import TermsPicker from '@/components/wizard/TermsPicker.vue'
+import { fieldIcon } from '@/components/wizard/fieldIcon'
 import {
   emptyValue,
   getPath,
@@ -121,10 +122,6 @@ function preferSelect(options: readonly (string | number)[]): boolean {
   return options.length > SEGMENTED_MAX_OPTIONS || chars > SEGMENTED_MAX_CHARS
 }
 
-function colSpan(child: JsonSchema): string {
-  return child['x-column'] === 2 ? 'col-span-2' : ''
-}
-
 function set(path: (string | number)[], value: unknown) {
   wizard.setValue(path, value)
   if (typeof value === 'boolean') wizard.flushPreview()
@@ -168,7 +165,7 @@ function noun(schema: JsonSchema, key: string): string {
       v-for="block in blocks"
       :key="block.kind === 'fields' ? block.entries[0]?.[0] : block.key"
     >
-      <div v-if="block.kind === 'fields'" class="grid grid-cols-2 gap-3">
+      <div v-if="block.kind === 'fields'" class="flex flex-col">
         <template v-for="[key, child] in block.entries" :key="key">
           <NotField v-slot="{ errors, events }" :path="dotted([...base, key])">
             <QuotationPicker
@@ -192,7 +189,6 @@ function noun(schema: JsonSchema, key: string): string {
               :decor-slot="child['x-decor-slot']"
               :hint="isRequired(key) ? undefined : 'optional'"
               :error="messageFor(errors, [...base, key])"
-              :class="'col-span-2'"
               @update:model-value="(v) => set([...base, key], v)"
             />
             <UiSelect
@@ -200,7 +196,7 @@ function noun(schema: JsonSchema, key: string): string {
               :model-value="text([...base, key])"
               :label="label(key, child)"
               :options="child.enum.map(String)"
-              :class="colSpan(child)"
+              :icon="fieldIcon([...base, key], child)"
               @update:model-value="
                 (v) => {
                   set([...base, key], v)
@@ -214,7 +210,7 @@ function noun(schema: JsonSchema, key: string): string {
               :model-value="text([...base, key])"
               :label="label(key, child)"
               :options="child.enum.map((v) => ({ value: String(v), label: optionLabel(v) }))"
-              :class="colSpan(child)"
+              :icon="fieldIcon([...base, key], child)"
               @update:model-value="
                 (v) => {
                   set([...base, key], v)
@@ -228,7 +224,7 @@ function noun(schema: JsonSchema, key: string): string {
               :model-value="String(valueAt([...base, key]) === true)"
               :label="label(key, child)"
               :options="booleanOptions(child)"
-              :class="colSpan(child)"
+              :icon="fieldIcon([...base, key], child)"
               @update:model-value="(v) => set([...base, key], v === 'true')"
             />
             <UiTextField
@@ -243,7 +239,7 @@ function noun(schema: JsonSchema, key: string): string {
               :readonly="wizard.isAutoLocked(dotted([...base, key]))"
               :suffix="wizard.isAutoLocked(dotted([...base, key])) ? 'Auto' : undefined"
               :error="messageFor(errors, [...base, key])"
-              :class="colSpan(child)"
+              :icon="fieldIcon([...base, key], child)"
               @update:model-value="(v) => set([...base, key], v ?? '')"
               @focusout="blur(events, [...base, key])"
               @change="events.onChange"
@@ -254,7 +250,7 @@ function noun(schema: JsonSchema, key: string): string {
       </div>
 
       <section v-else-if="block.kind === 'section'" class="flex flex-col gap-3">
-        <h3 class="text-xs tracking-[0.06em] text-light-400 uppercase">
+        <h3 class="text-xs text-light-400">
           {{ block.schema['x-section'] ?? block.schema.title ?? labelFromPath(block.key) }}
         </h3>
         <ClientPicker
@@ -269,7 +265,7 @@ function noun(schema: JsonSchema, key: string): string {
       </section>
 
       <section v-else-if="block.kind === 'terms'" class="flex flex-col gap-3">
-        <h3 class="text-xs tracking-[0.06em] text-light-400 uppercase">
+        <h3 class="text-xs text-light-400">
           {{ block.schema['x-section'] ?? block.schema.title ?? labelFromPath(block.key) }}
         </h3>
         <NotField v-slot="{ errors }" :path="dotted([...base, block.key])">
@@ -293,7 +289,7 @@ function noun(schema: JsonSchema, key: string): string {
         :path="dotted([...base, block.key])"
       >
         <section class="flex flex-col gap-3">
-          <h3 class="text-xs tracking-[0.06em] text-light-400 uppercase">
+          <h3 class="text-xs text-light-400">
             {{ block.schema['x-section'] ?? block.schema.title ?? labelFromPath(block.key) }}
           </h3>
 
@@ -316,6 +312,7 @@ function noun(schema: JsonSchema, key: string): string {
               <div class="flex items-end gap-2">
                 <UiTextField
                   class="flex-1"
+                  :icon="fieldIcon([...base, block.key], {})"
                   :model-value="text([...base, block.key, item.index])"
                   :label="`${noun(block.schema, block.key)} ${item.index + 1}`"
                   :hint="isRequired(block.key) ? undefined : 'optional'"
