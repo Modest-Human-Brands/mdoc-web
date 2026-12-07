@@ -24,7 +24,7 @@ import { errorMessage } from '@/composables/useTemplates'
 import { issuerChain } from '@/domain/certificates'
 import { documentMeta, formatDateTime, formatDay, signersOf, userNameOf } from '@/domain/documents'
 import { pdfFileName, saveBlob } from '@/domain/download'
-import { linkExpiry, parseSigningLink } from '@/domain/signers'
+import { parseSigningLink } from '@/domain/signers'
 import {
   fieldKind,
   fieldsOf,
@@ -82,7 +82,7 @@ const placesText = computed(() => {
   if (count === null) return 'then sign'
   return `then sign in ${count} ${count === 1 ? 'place' : 'places'}`
 })
-const expiresOn = computed(() => formatDay(linkExpiry(link.value?.token ?? '')?.toISOString()))
+const expiresOn = computed(() => formatDay(session.value?.expiresAt))
 const ahead = computed(() =>
   session.value
     ? signerAhead(session.value, signers.value, detail.value?.routingType ?? null)

@@ -7,7 +7,6 @@ import {
   parseSigningLink,
   signersFormSchema,
   signingLink,
-  linkExpiry,
 } from '../signers'
 
 describe('signers', () => {
@@ -42,6 +41,10 @@ describe('signers', () => {
     expect(signingLink('https://mdoc.app/', 'doc 1', 'a.b.c')).toBe(
       'https://mdoc.app/s/doc%201/a.b.c',
     )
+    // A real link is short enough to paste into a message without wrapping over many lines.
+    expect(
+      signingLink('https://doc.example.com', 'a'.repeat(36), 'T'.repeat(30)).length,
+    ).toBeLessThan(100)
     expect(parseSigningLink({ id: 'd', token: 't' })).toEqual({ id: 'd', token: 't' })
     expect(parseSigningLink({ id: 'd' })).toBeNull()
     expect(parseSigningLink({ id: ['d'], token: 't' })).toBeNull()
@@ -58,12 +61,5 @@ describe('signers', () => {
       signersFormSchema.safeParse({ ...good, signers: [{ name: '', email: 'nope', role: '' }] })
         .success,
     ).toBe(false)
-  })
-
-  it('reads when a signing link expires', () => {
-    const token = `h.${btoa(JSON.stringify({ exp: 1_800_000_000 })).replace(/=+$/, '')}.s`
-    expect(linkExpiry(token)?.toISOString()).toBe('2027-01-15T08:00:00.000Z')
-    expect(linkExpiry('not-a-token')).toBeNull()
-    expect(linkExpiry(`h.${btoa('{}')}.s`)).toBeNull()
   })
 })

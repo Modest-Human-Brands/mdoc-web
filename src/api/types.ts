@@ -255,6 +255,8 @@ export interface SigningDocument extends Pick<
 
 export interface VerifySessionResponse {
   isValid: true
+  /** When the signing link stops working (ISO 8601). */
+  expiresAt: string
   signerEmail: string
   role: string
   order: number
