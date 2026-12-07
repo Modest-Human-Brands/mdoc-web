@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { NotForm } from 'notform'
+import { Form } from 'notform'
 import { computed, nextTick, ref } from 'vue'
 import { useRouter } from 'vue-router'
 
@@ -81,9 +81,9 @@ async function next() {
     <p v-else-if="!wizard.schema" class="text-sm text-light-400" role="status">Loading fields…</p>
 
     <template v-else>
-      <NotForm :form="wizard.form" @submit.prevent>
+      <Form :form="wizard.form" @submit.prevent>
         <SchemaFields :schema="wizard.schema" />
-      </NotForm>
+      </Form>
 
       <UiCallout
         v-if="wizard.showAmountDue"

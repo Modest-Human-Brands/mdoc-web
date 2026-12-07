@@ -12,7 +12,7 @@ import IconMapPin from '~icons/lucide/map-pin'
 import IconMessage from '~icons/lucide/message-circle'
 import IconPhone from '~icons/lucide/phone'
 import IconUser from '~icons/lucide/user'
-import { NotField, NotForm } from 'notform'
+import { Field, Form } from 'notform'
 import { computed, onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
@@ -152,7 +152,7 @@ function cancel() {
       <UiButton variant="ghost" :disabled="busy" @click="reload">Reload from Notion</UiButton>
     </div>
 
-    <NotForm :form="wizard.organizationForm" class="flex flex-col gap-3.5" @submit.prevent>
+    <Form :form="wizard.organizationForm" class="flex flex-col gap-3.5" @submit.prevent>
       <fieldset class="contents" :disabled="!loaded || busy">
         <UiLogoUpload v-model="org.logo" />
 
@@ -183,7 +183,10 @@ function cancel() {
             label="Trade relationship"
             :options="TRADE_RELATIONSHIPS"
           />
-          <NotField v-slot="{ errors, events }" path="foundedYear">
+          <Field
+            v-slot="{ field: { errors, events } }"
+            :field="wizard.organizationForm.field('foundedYear')"
+          >
             <UiTextField
               v-model="org.foundedYear"
               :icon="IconCalendar"
@@ -194,7 +197,7 @@ function cancel() {
               @focusout="events.onBlur"
               @input="events.onInput"
             />
-          </NotField>
+          </Field>
         </div>
 
         <div class="flex flex-col">
@@ -215,12 +218,12 @@ function cancel() {
         </div>
 
         <div class="flex flex-col">
-          <NotField v-slot="{ events }" path="primary">
+          <Field v-slot="{ field: { events } }" :field="wizard.organizationForm.field('primary')">
             <UiColorField v-model="org.primary" label="Primary" @focusout="events.onBlur" />
-          </NotField>
-          <NotField v-slot="{ events }" path="accent">
+          </Field>
+          <Field v-slot="{ field: { events } }" :field="wizard.organizationForm.field('accent')">
             <UiColorField v-model="org.accent" label="Accent" @focusout="events.onBlur" />
-          </NotField>
+          </Field>
           <UiFontPicker
             :model-value="org.font"
             @update:model-value="chooseFont"
@@ -262,7 +265,10 @@ function cancel() {
           @click="toggle('contact')"
         />
         <div v-if="open === 'contact'" class="flex flex-col" data-testid="contact-fields">
-          <NotField v-slot="{ errors, events }" path="contactEmail">
+          <Field
+            v-slot="{ field: { errors, events } }"
+            :field="wizard.organizationForm.field('contactEmail')"
+          >
             <UiTextField
               v-model="org.contactEmail"
               :icon="IconMail"
@@ -272,8 +278,11 @@ function cancel() {
               @focusout="events.onBlur"
               @input="events.onInput"
             />
-          </NotField>
-          <NotField v-slot="{ errors, events }" path="billingEmail">
+          </Field>
+          <Field
+            v-slot="{ field: { errors, events } }"
+            :field="wizard.organizationForm.field('billingEmail')"
+          >
             <UiTextField
               v-model="org.billingEmail"
               :icon="IconMail"
@@ -283,7 +292,7 @@ function cancel() {
               @focusout="events.onBlur"
               @input="events.onInput"
             />
-          </NotField>
+          </Field>
           <UiTextField v-model="org.phone" :icon="IconPhone" label="Phone" type="tel" />
           <UiTextField
             v-model="org.whatsapp"
@@ -302,7 +311,10 @@ function cancel() {
           @click="toggle('online')"
         />
         <div v-if="open === 'online'" class="flex flex-col" data-testid="online-fields">
-          <NotField v-slot="{ errors, events }" path="website">
+          <Field
+            v-slot="{ field: { errors, events } }"
+            :field="wizard.organizationForm.field('website')"
+          >
             <UiTextField
               v-model="org.website"
               :icon="IconGlobe"
@@ -312,12 +324,12 @@ function cancel() {
               @focusout="events.onBlur"
               @input="events.onInput"
             />
-          </NotField>
-          <NotField
+          </Field>
+          <Field
             v-for="key in SOCIAL_KEYS"
             :key="key"
-            v-slot="{ errors, events }"
-            :path="`socials.${key}`"
+            v-slot="{ field: { errors, events } }"
+            :field="wizard.organizationForm.field(`socials.${key}`)"
           >
             <UiTextField
               v-model="org.socials[key]"
@@ -328,7 +340,7 @@ function cancel() {
               @focusout="events.onBlur"
               @input="events.onInput"
             />
-          </NotField>
+          </Field>
         </div>
         <UiSectionRow
           title="QR code"
@@ -344,7 +356,7 @@ function cancel() {
           :logo="org.logo?.dataUrl"
         />
       </fieldset>
-    </NotForm>
+    </Form>
 
     <template #note>
       {{ note }}

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { NotArrayField, NotField } from 'notform'
+import { ArrayField, Field } from 'notform'
 import { computed } from 'vue'
 
 import type { JsonSchema } from '@/api'
@@ -61,6 +61,10 @@ const blocks = computed<Block[]>(() => {
 })
 
 const dotted = (path: (string | number)[]) => path.join('.')
+
+// Template paths come from the schema at run time, so they can't be checked against the form's types.
+const fieldFor = (path: (string | number)[]) => wizard.form.field(dotted(path) as never)
+const arrayFieldFor = (path: (string | number)[]) => wizard.form.arrayField(dotted(path) as never)
 
 function valueAt(path: (string | number)[]): unknown {
   return getPath(wizard.values, path)
@@ -167,7 +171,7 @@ function noun(schema: JsonSchema, key: string): string {
     >
       <div v-if="block.kind === 'fields'" class="flex flex-col">
         <template v-for="[key, child] in block.entries" :key="key">
-          <NotField v-slot="{ errors, events }" :path="dotted([...base, key])">
+          <Field v-slot="{ field: { errors, events } }" :field="fieldFor([...base, key])">
             <QuotationPicker
               v-if="isQuotationField(wizard.templateId, [...base, key])"
               :model-value="text([...base, key])"
@@ -245,7 +249,7 @@ function noun(schema: JsonSchema, key: string): string {
               @change="events.onChange"
               @input="events.onInput"
             />
-          </NotField>
+          </Field>
         </template>
       </div>
 
@@ -268,7 +272,7 @@ function noun(schema: JsonSchema, key: string): string {
         <h3 class="text-xs text-light-400">
           {{ block.schema['x-section'] ?? block.schema.title ?? labelFromPath(block.key) }}
         </h3>
-        <NotField v-slot="{ errors }" :path="dotted([...base, block.key])">
+        <Field v-slot="{ field: { errors } }" :field="fieldFor([...base, block.key])">
           <TermsPicker
             :schema="block.schema"
             :model-value="valueAt([...base, block.key])"
@@ -280,20 +284,20 @@ function noun(schema: JsonSchema, key: string): string {
               }
             "
           />
-        </NotField>
+        </Field>
       </section>
 
-      <NotArrayField
+      <ArrayField
         v-else
-        v-slot="{ items, append, remove, errors: listErrors }"
-        :path="dotted([...base, block.key])"
+        v-slot="{ arrayField: { items, append, remove, errors: listErrors } }"
+        :array-field="arrayFieldFor([...base, block.key])"
       >
         <section class="flex flex-col gap-3">
           <h3 class="text-xs text-light-400">
             {{ block.schema['x-section'] ?? block.schema.title ?? labelFromPath(block.key) }}
           </h3>
 
-          <template v-for="item in items" :key="item.key">
+          <template v-for="item in items" :key="item.id">
             <div
               v-if="block.schema.items && isObjectSchema(block.schema.items)"
               class="flex flex-col gap-3"
@@ -308,7 +312,7 @@ function noun(schema: JsonSchema, key: string): string {
                 Remove {{ noun(block.schema, block.key).toLowerCase() }} {{ item.index + 1 }}
               </button>
             </div>
-            <NotField v-else v-slot="{ errors, events }" :path="item.path">
+            <Field v-else v-slot="{ field: { errors, events } }" :field="item">
               <div class="flex items-end gap-2">
                 <UiTextField
                   class="flex-1"
@@ -332,7 +336,7 @@ function noun(schema: JsonSchema, key: string): string {
                   Remove
                 </button>
               </div>
-            </NotField>
+            </Field>
           </template>
 
           <p v-if="listErrors[0]" class="text-xs text-alert-400" role="alert">
@@ -343,7 +347,7 @@ function noun(schema: JsonSchema, key: string): string {
             Add {{ noun(block.schema, block.key).toLowerCase() }}
           </UiAddButton>
         </section>
-      </NotArrayField>
+      </ArrayField>
     </template>
   </div>
 </template>

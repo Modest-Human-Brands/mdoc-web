@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { NotForm } from 'notform'
+import { Form } from 'notform'
 import { computed, nextTick, ref, watch } from 'vue'
 import { onBeforeRouteLeave, useRoute, useRouter } from 'vue-router'
 
@@ -117,9 +117,9 @@ async function save() {
         No longer available, so saving removes: {{ wizard.editing.droppedTerms.join(', ') }}.
       </p>
 
-      <NotForm :form="wizard.form" @submit.prevent>
+      <Form :form="wizard.form" @submit.prevent>
         <SchemaFields :schema="wizard.schema!" />
-      </NotForm>
+      </Form>
 
       <UiCallout
         v-if="wizard.showAmountDue"

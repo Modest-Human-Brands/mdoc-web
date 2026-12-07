@@ -3,7 +3,7 @@ import IconMail from '~icons/lucide/mail'
 import IconMapPin from '~icons/lucide/map-pin'
 import IconPhone from '~icons/lucide/phone'
 import IconUser from '~icons/lucide/user'
-import { NotField, NotForm, useNotForm } from 'notform'
+import { Field, Form, useForm } from 'notform'
 import { computed, ref } from 'vue'
 
 import UiAddButton from '@/components/ui/UiAddButton.vue'
@@ -36,7 +36,7 @@ const open = ref(false)
 const mode = ref<'list' | 'form'>('list')
 const editingId = ref<string | null>(null)
 
-const form = useNotForm({ schema: clientFormSchema, initialValues: emptyClient() })
+const form = useForm({ schema: clientFormSchema, initialValues: emptyClient() })
 
 function openDialog() {
   mode.value = clients.value.length === 0 ? 'form' : 'list'
@@ -172,8 +172,8 @@ async function save() {
         </div>
       </template>
 
-      <NotForm v-else :form="form" class="flex flex-col gap-1" @submit.prevent="save">
-        <NotField v-slot="{ errors, events }" path="name">
+      <Form v-else :form="form" class="flex flex-col gap-1" @submit.prevent="save">
+        <Field v-slot="{ field: { errors, events } }" :field="form.field('name')">
           <UiTextField
             v-model="form.values.name"
             label="Name"
@@ -182,8 +182,8 @@ async function save() {
             @focusout="events.onBlur"
             @input="events.onInput"
           />
-        </NotField>
-        <NotField v-slot="{ errors, events }" path="email">
+        </Field>
+        <Field v-slot="{ field: { errors, events } }" :field="form.field('email')">
           <UiTextField
             v-model="form.values.email"
             label="Email"
@@ -194,7 +194,7 @@ async function save() {
             @focusout="events.onBlur"
             @input="events.onInput"
           />
-        </NotField>
+        </Field>
         <UiTextField
           v-model="form.values.phone"
           label="Phone"
@@ -216,7 +216,7 @@ async function save() {
           </UiButton>
           <UiButton @click="save">Save client</UiButton>
         </div>
-      </NotForm>
+      </Form>
     </UiDialog>
   </div>
 </template>

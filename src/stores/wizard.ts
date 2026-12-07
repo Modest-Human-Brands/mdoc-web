@@ -1,7 +1,7 @@
 import { computed, nextTick, ref, watch } from 'vue'
 import { defineStore } from 'pinia'
 import { useDebounceFn, useStorage } from '@vueuse/core'
-import { useNotForm } from 'notform'
+import { useForm } from 'notform'
 
 import {
   ApiError,
@@ -95,14 +95,14 @@ export const useWizardStore = defineStore('wizard', () => {
     schema.value ? buildFormSchema(schema.value) : emptyFormSchema,
   )
 
-  const form = useNotForm({
+  const form = useForm({
     schema: () => formSchema.value,
     initialValues: saved?.values ?? {},
   })
   const values = form.values as Values
   const editing = ref<Editing | null>(null)
 
-  const organizationForm = useNotForm({
+  const organizationForm = useForm({
     schema: organizationFormSchema,
     initialValues: emptyOrganization(),
   })

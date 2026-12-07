@@ -6,7 +6,7 @@ import IconTag from '~icons/lucide/tag'
 import IconUser from '~icons/lucide/user'
 import IconPdf from '~icons/lucide/file-text'
 import { useClipboard, useObjectUrl } from '@vueuse/core'
-import { NotArrayField, NotField, NotForm, useNotForm } from 'notform'
+import { ArrayField, Field, Form, useForm } from 'notform'
 import { computed, ref, shallowRef, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
@@ -51,7 +51,7 @@ const slots = ref<SignerSlot[] | null>(null)
 const fixed = computed(() => slots.value !== null && slots.value.length > 0)
 const unsignable = computed(() => slots.value !== null && slots.value.length === 0)
 
-const form = useNotForm({
+const form = useForm({
   schema: signersFormSchema,
   initialValues: { signers: [emptySigner()], expiresInDays: '7' },
 })
@@ -272,12 +272,15 @@ async function send() {
           This template needs {{ slots!.length }} {{ slots!.length === 1 ? 'signer' : 'signers' }}.
         </p>
 
-        <NotForm v-if="!unsignable" :form="form" class="flex flex-col gap-4" @submit.prevent="send">
-          <NotArrayField v-slot="{ items, append, remove, errors: listErrors }" path="signers">
+        <Form v-if="!unsignable" :form="form" class="flex flex-col gap-4" @submit.prevent="send">
+          <ArrayField
+            v-slot="{ arrayField: { items, append, remove, errors: listErrors } }"
+            :array-field="form.arrayField('signers')"
+          >
             <div class="flex flex-col gap-3">
               <div
                 v-for="item in items"
-                :key="item.key"
+                :key="item.id"
                 class="flex flex-col rounded-lg border border-dark-600 p-2.5"
               >
                 <div class="flex items-center justify-between text-xs">
@@ -293,7 +296,7 @@ async function send() {
                     Remove
                   </button>
                 </div>
-                <NotField v-slot="{ errors, events }" :path="`signers.${item.index}.name`">
+                <Field v-slot="{ field: { errors, events } }" :field="item.field('name')">
                   <UiTextField
                     v-model="form.values.signers[item.index]!.name"
                     label="Name"
@@ -302,9 +305,9 @@ async function send() {
                     @focusout="events.onBlur"
                     @input="events.onInput"
                   />
-                </NotField>
+                </Field>
                 <div class="flex flex-col">
-                  <NotField v-slot="{ errors, events }" :path="`signers.${item.index}.email`">
+                  <Field v-slot="{ field: { errors, events } }" :field="item.field('email')">
                     <UiTextField
                       v-model="form.values.signers[item.index]!.email"
                       label="Email"
@@ -314,7 +317,7 @@ async function send() {
                       @focusout="events.onBlur"
                       @input="events.onInput"
                     />
-                  </NotField>
+                  </Field>
                   <UiTextField
                     v-model="form.values.signers[item.index]!.role"
                     label="Role"
@@ -328,7 +331,7 @@ async function send() {
               </p>
               <UiAddButton v-if="!fixed" @click="append(emptySigner())">Add signer</UiAddButton>
             </div>
-          </NotArrayField>
+          </ArrayField>
 
           <UiFieldRow label="Link expires after" :icon="IconClock" for="link-expiry">
             <div
@@ -354,7 +357,7 @@ async function send() {
               />
             </div>
           </UiFieldRow>
-        </NotForm>
+        </Form>
 
         <div v-if="sendError" class="rounded-md bg-alert-600 px-3 py-2 text-sm" role="alert">
           <p>Couldn't send.</p>
