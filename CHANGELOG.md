@@ -1,5 +1,22 @@
 # Changelog
 
+## v0.0.19
+
+[compare changes](https://github.com/Modest-Human-Brands/mdoc-web/compare/v0.0.18...v0.0.19)
+
+### 🚀 Enhancements
+
+- Enhance document management UI and functionality ([f9f155b](https://github.com/Modest-Human-Brands/mdoc-web/commit/f9f155b))
+- Add session expiry handling to signing process ([44732ec](https://github.com/Modest-Human-Brands/mdoc-web/commit/44732ec))
+
+### 🏡 Chore
+
+- Update dependencies and refactor form handling in components ([873b09f](https://github.com/Modest-Human-Brands/mdoc-web/commit/873b09f))
+
+### ❤️ Contributors
+
+- Shirsendu Bairagi ([@shba007](https://github.com/shba007))
+
 ## v0.0.18
 
 [compare changes](https://github.com/Modest-Human-Brands/mdoc-web/compare/v0.0.17...v0.0.18)
