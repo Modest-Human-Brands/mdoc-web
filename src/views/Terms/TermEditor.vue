@@ -5,11 +5,12 @@ import IconTag from '~icons/lucide/tag'
 import IconText from '~icons/lucide/text'
 import { useDebounceFn } from '@vueuse/core'
 import { computed, onMounted, reactive, ref, watch } from 'vue'
-import { RouterLink, useRoute, useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 
 import { termsApi, type TermStatus } from '@/api'
 import TermsEditor from '@/components/terms/TermsEditor.vue'
 import TermTemplates from '@/components/terms/TermTemplates.vue'
+import AppTopBar from '@/components/layout/AppTopBar.vue'
 import UiButton from '@/components/ui/UiButton.vue'
 import UiSelect from '@/components/ui/UiSelect.vue'
 import UiTextField from '@/components/ui/UiTextField.vue'
@@ -165,20 +166,7 @@ const contentStatus = computed(() => {
 
 <template>
   <div class="flex h-full min-h-0 flex-col bg-dark-400 text-white">
-    <header class="flex items-center justify-between px-6 py-4">
-      <div class="flex items-center gap-2">
-        <span
-          class="flex size-6 items-center justify-center rounded-sm bg-white text-xs font-bold text-dark-400"
-          aria-hidden="true"
-        >
-          M
-        </span>
-        <h1 class="text-base font-bold">MDoc</h1>
-      </div>
-      <RouterLink to="/terms" class="text-sm font-semi-bold text-light-400 hover:text-white">
-        All terms
-      </RouterLink>
-    </header>
+    <AppTopBar />
 
     <div
       class="flex min-h-0 flex-1 gap-6 overflow-auto border-t border-dark-600 px-6 py-6 max-md:flex-col max-md:px-4"

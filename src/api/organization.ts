@@ -8,9 +8,10 @@ export function isNotionId(value: string): boolean {
   return NOTION_ID.test(value.trim())
 }
 
+/** An organization chosen for one request goes in `x-org-id`, which takes the organization's Notion page ID. */
 export function orgHeaders(organizationId: string | undefined): Record<string, string> | undefined {
   const id = organizationId?.trim()
-  return id && !isNotionId(id) ? { 'x-org-id': id } : undefined
+  return id && isNotionId(id) ? { 'x-org-id': id } : undefined
 }
 
 export const organizationApi = {

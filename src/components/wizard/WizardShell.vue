@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import BrandMark from '@/components/ui/BrandMark.vue'
 import { onDeactivated, ref } from 'vue'
 import { useRouter } from 'vue-router'
 
@@ -51,15 +52,7 @@ async function cancel() {
       aria-label="New document wizard"
     >
       <header class="flex items-center justify-between gap-3">
-        <div class="flex items-center gap-2">
-          <span
-            class="flex size-6 items-center justify-center rounded-sm bg-white text-xs font-bold text-dark-400"
-            aria-hidden="true"
-          >
-            M
-          </span>
-          <h1 class="text-base font-bold text-white">MDoc</h1>
-        </div>
+        <BrandMark />
         <div class="flex items-center gap-4 max-md:gap-3">
           <button
             v-if="step !== undefined"

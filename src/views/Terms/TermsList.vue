@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
-import { RouterLink, useRouter } from 'vue-router'
+import { RouterLink } from 'vue-router'
 
 import { termsApi, type TermMeta, type TermStatus } from '@/api'
+import AppTopBar from '@/components/layout/AppTopBar.vue'
 import UiButton from '@/components/ui/UiButton.vue'
 import UiDialog from '@/components/ui/UiDialog.vue'
 import UiFilterChip from '@/components/ui/UiFilterChip.vue'
@@ -19,8 +20,6 @@ import {
   termStatusTone,
   withRequired,
 } from '@/domain/terms'
-
-const router = useRouter()
 
 const FILTERS = ['Active', ...TERM_STATUSES] as const
 type Filter = (typeof FILTERS)[number]
@@ -128,21 +127,7 @@ onMounted(loadDefaultsSource)
 
 <template>
   <div class="flex h-full min-h-0 flex-col bg-dark-400 text-white">
-    <header class="flex items-center justify-between px-6 py-4">
-      <div class="flex items-center gap-2">
-        <span
-          class="flex size-6 items-center justify-center rounded-sm bg-white text-xs font-bold text-dark-400"
-          aria-hidden="true"
-        >
-          M
-        </span>
-        <h1 class="text-base font-bold">MDoc</h1>
-      </div>
-      <div class="flex items-center gap-2">
-        <UiButton variant="ghost" @click="router.push('/documents')">Documents</UiButton>
-        <UiButton @click="router.push('/terms/new')">New term</UiButton>
-      </div>
-    </header>
+    <AppTopBar />
 
     <div class="flex min-h-0 flex-1 overflow-auto border-t border-dark-600 max-md:flex-col">
       <section

@@ -47,18 +47,22 @@ describe('accessErrors', () => {
     expect(Object.keys(errors).sort()).toEqual(['apiKey', 'organizationId', 'userId'])
   })
 
-  it('takes the user id as a Notion page id: 32 characters, dashes optional', () => {
-    const base = { organizationId: 'acme', apiKey: 'k' }
-    expect(accessErrors({ ...base, userId: 'u1' }).userId).toMatch(/valid user ID/)
+  it('takes the member id as a Notion page id: 32 characters, dashes optional', () => {
+    const base = { organizationId: '307ee3b0-289a-8116-afb0-f6a1795a27a0', apiKey: 'k' }
+    expect(accessErrors({ ...base, userId: 'u1' }).userId).toMatch(/valid member ID/)
     expect(
       accessErrors({ ...base, userId: '3f2ee3b0-289a-80a1-b2c3-d4e5f6a7b8c9' }).userId,
     ).toBeUndefined()
   })
 
-  it('rejects an organization with spaces', () => {
+  it('takes the organization as a Notion page id, not a slug', () => {
+    const base = { userId: '3f2ee3b0-289a-80a1-b2c3-d4e5f6a7b8c9', apiKey: 'k' }
+    expect(accessErrors({ ...base, organizationId: 'modest-human-brands' }).organizationId).toMatch(
+      /valid organization ID/,
+    )
     expect(
-      accessErrors({ organizationId: 'my org', userId: 'u', apiKey: 'k' }).organizationId,
-    ).toBeTruthy()
+      accessErrors({ ...base, organizationId: '307ee3b0289a8116afb0f6a1795a27a0' }).organizationId,
+    ).toBeUndefined()
   })
 })
 

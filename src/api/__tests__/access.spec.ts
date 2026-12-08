@@ -13,13 +13,13 @@ afterEach(() => vi.unstubAllGlobals())
 const access = { organizationId: 'acme', userId: 'u1', apiKey: ' typed-key ' }
 
 describe('verifyAccess', () => {
-  it('sends the typed key and organization, not the configured key', async () => {
+  it('asks /api/access with the typed key and organization, not the configured key', async () => {
     const fetchMock = vi.fn<typeof fetch>(() => Promise.resolve(Response.json({ documents: [] })))
     vi.stubGlobal('fetch', fetchMock)
 
     await verifyAccess(access)
 
-    expect(fetchMock.mock.calls[0]?.[0]).toContain('/api/document?limit=1')
+    expect(fetchMock.mock.calls[0]?.[0]).toContain('/api/access')
     expect(headersOf(fetchMock.mock.calls[0]?.[1])).toMatchObject({
       'x-api-key': 'typed-key',
       'x-org-id': 'acme',

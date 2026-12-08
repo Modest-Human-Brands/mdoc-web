@@ -14,7 +14,7 @@ import {
 import { mstudioApi, type TokenCertificate } from '@/api/mstudio'
 import SignerProgress from '@/components/documents/SignerProgress.vue'
 import AdoptSignatureDialog from '@/components/signing/AdoptSignatureDialog.vue'
-import BrandMark from '@/components/signing/BrandMark.vue'
+import BrandMark from '@/components/ui/BrandMark.vue'
 import SigningCard from '@/components/signing/SigningCard.vue'
 import SigningStatusDialog from '@/components/signing/SigningStatusDialog.vue'
 import UsbTokenDialog from '@/components/signing/UsbTokenDialog.vue'

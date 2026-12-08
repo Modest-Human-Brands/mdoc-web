@@ -68,6 +68,11 @@ const router = createRouter({
       component: () => import('@/views/Terms/TermEditor.vue'),
     },
     {
+      path: '/analytics',
+      name: 'analytics',
+      component: () => import('@/views/Analytics/AnalyticsView.vue'),
+    },
+    {
       path: '/setup',
       name: 'setup',
       component: () => import('@/views/Setup/ConnectStep.vue'),
@@ -91,6 +96,7 @@ router.beforeEach((to) => {
   void wizard.ensureOrganization()
   if (
     [
+      'analytics',
       'brand',
       'documents',
       'document',

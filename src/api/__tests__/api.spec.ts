@@ -121,7 +121,7 @@ describe('api client', () => {
     expect(resolveApiUrl('https://cdn.example.com/a.pdf')).toBe('https://cdn.example.com/a.pdf')
   })
 
-  it('peeks the next document number with the organisation context', async () => {
+  it('peeks the next document number without an organisation the config does not name', async () => {
     const fetchMock = mockFetch(200, {
       templateId: 'invoice',
       prefix: 'MHB-I-26',
@@ -133,12 +133,10 @@ describe('api client', () => {
 
     expect(result.number).toBe('MHB-I-26-001')
     expect(fetchMock.mock.calls[0]?.[0]).toBe('/api/document/numbering/next?templateId=invoice')
-    expect(headersOf(fetchMock.mock.calls[0]?.[1])).toMatchObject({
-      'x-org-id': 'modest-human-brands',
-    })
+    expect(headersOf(fetchMock.mock.calls[0]?.[1])).not.toHaveProperty('x-org-id')
   })
 
-  it('keeps a Notion organisation id in the body instead of the x-org-id header', async () => {
+  it('sends a Notion organisation id as the x-org-id header, not in the body', async () => {
     const id = '307ee3b0-289a-8116-afb0-f6a1795a27a0'
     const fetchMock = mockFetch(200, { id: '1', templateId: 't', name: 'n', sizeBytes: 3 })
 
@@ -152,9 +150,8 @@ describe('api client', () => {
     })
 
     const init = fetchMock.mock.calls[0]?.[1]
-    expect(headersOf(init)).toMatchObject({ 'content-type': 'application/json' })
-    expect(headersOf(init)).not.toMatchObject({ 'x-org-id': id })
-    expect(JSON.parse(init?.body as string)).toMatchObject({ organizationId: id })
+    expect(headersOf(init)).toMatchObject({ 'content-type': 'application/json', 'x-org-id': id })
+    expect(JSON.parse(init?.body as string)).not.toHaveProperty('organizationId')
   })
 
   it('explains a 401 as a rejected API key', async () => {

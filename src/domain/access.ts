@@ -5,6 +5,8 @@ export interface Access {
 }
 
 export const ACCESS_KEY = 'mdoc.access'
+/** The organizations this browser has connected to, for the top bar's switcher. */
+export const ORGANIZATIONS_KEY = 'mdoc.organizations'
 
 export function emptyAccess(): Access {
   return { organizationId: '', userId: '', apiKey: '' }
@@ -58,7 +60,7 @@ function safeStorage(): Storage | undefined {
 
 export type AccessErrors = Partial<Record<keyof Access, string>>
 
-/** A user id is a Notion page id: 32 hex characters, dashes optional. */
+/** The organization ID and the member ID are Notion page IDs: 32 hex characters, dashes optional. */
 export function isNotionPageId(value: string): boolean {
   return /^[\da-f]{32}$/i.test(value.trim().replaceAll('-', ''))
 }
@@ -67,10 +69,11 @@ export function accessErrors(access: Access): AccessErrors {
   const errors: AccessErrors = {}
   const org = access.organizationId.trim()
   if (!org) errors.organizationId = 'Enter your organization ID'
-  else if (/\s/.test(org)) errors.organizationId = 'Use the organization slug, without spaces'
-  if (access.userId.trim() === '') errors.userId = 'Enter your user ID'
+  else if (!isNotionPageId(org))
+    errors.organizationId = 'Enter a valid organization ID: 32 characters, dashes optional'
+  if (access.userId.trim() === '') errors.userId = 'Enter your member ID'
   else if (!isNotionPageId(access.userId))
-    errors.userId = 'Enter a valid user ID: 32 characters, dashes optional'
+    errors.userId = 'Enter a valid member ID: 32 characters, dashes optional'
   if (access.apiKey.trim() === '') errors.apiKey = 'Enter your API key'
   return errors
 }

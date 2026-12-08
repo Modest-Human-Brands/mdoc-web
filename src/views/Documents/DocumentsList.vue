@@ -7,7 +7,7 @@ import { useRouter } from 'vue-router'
 import { documentsApi, type DocumentListItem } from '@/api'
 import DocumentCard from '@/components/documents/DocumentCard.vue'
 import VoidDialog from '@/components/documents/VoidDialog.vue'
-import UiButton from '@/components/ui/UiButton.vue'
+import AppTopBar from '@/components/layout/AppTopBar.vue'
 import { useDocumentList } from '@/composables/useDocuments'
 import { errorMessage, useTemplates } from '@/composables/useTemplates'
 import {
@@ -111,21 +111,7 @@ const dot = (column: BoardColumn) => DOTS[column] ?? 'bg-light-400'
       Service unavailable — documents can’t be loaded right now. We’ll keep retrying.
       <button type="button" class="text-alert-600" @click="reload">Retry now</button>
     </p>
-    <header class="flex items-center justify-between px-8 py-4 max-md:px-4">
-      <div class="flex items-center gap-2">
-        <span
-          class="flex size-6 items-center justify-center rounded-sm bg-white text-xs font-bold text-dark-400"
-          aria-hidden="true"
-        >
-          M
-        </span>
-        <h1 class="text-base font-bold">MDoc</h1>
-      </div>
-      <div class="flex items-center gap-2">
-        <UiButton variant="ghost" @click="router.push('/terms')">Terms</UiButton>
-        <UiButton @click="router.push(STEPS[0].path)">New document</UiButton>
-      </div>
-    </header>
+    <AppTopBar />
 
     <section
       class="flex min-h-0 min-w-0 flex-1 flex-col gap-5 p-8 max-md:gap-4 max-md:p-4"

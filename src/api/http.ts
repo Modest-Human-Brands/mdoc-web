@@ -1,6 +1,5 @@
 import { FetchError, ofetch, type FetchResponse } from 'ofetch'
 import { config } from '@/config'
-import { DEFAULT_ORGANIZATION_ID } from '@/domain/organization'
 
 export interface FieldError {
   field: string
@@ -48,6 +47,25 @@ interface ErrorBody {
   data?: { errors?: FieldError[] }
 }
 
+/** Fired when the API rejects the saved access details; `detail` is the server's reason. */
+export const UNAUTHORIZED_EVENT = 'mdoc:unauthorized'
+
+/** Error codes of the identity headers that mean the saved details are wrong, not the request. */
+const ACCESS_CODES = new Set([
+  'required',
+  'invalid_format',
+  'organization_not_found',
+  'not_a_member',
+])
+const ACCESS_FIELDS = new Set(['x-api-key', 'x-org-id', 'x-user-id'])
+
+/** True when the API rejected who is calling (sign out), not what was asked. */
+export function isAccessRejected(status: number, data: unknown): boolean {
+  if (status === 401) return true
+  const error = (data as ErrorBody | null)?.data?.errors?.[0]
+  return !!error && ACCESS_FIELDS.has(error.field) && ACCESS_CODES.has(error.code ?? '')
+}
+
 function toApiError(status: number, statusText: string, data: unknown): ApiError {
   let message = statusText || `Request failed (${status})`
   let fields: FieldError[] = []
@@ -93,8 +111,8 @@ async function send<R extends 'json' | 'blob'>(
   const headers: Record<string, string> = { ...options.headers }
   if (!options.anonymous) {
     if (config.apiKey && !headers['x-api-key']) headers['x-api-key'] = config.apiKey
-    // The API scopes every request to an organization and the acting user.
-    if (!headers['x-org-id']) headers['x-org-id'] = config.organizationId || DEFAULT_ORGANIZATION_ID
+    // The API scopes every request to an organization and the acting member (Notion page IDs).
+    if (config.organizationId && !headers['x-org-id']) headers['x-org-id'] = config.organizationId
     if (config.userId && !headers['x-user-id']) headers['x-user-id'] = config.userId
   }
 
@@ -112,7 +130,16 @@ async function send<R extends 'json' | 'blob'>(
     if (!error.response) {
       throw new ApiError(0, 'Cannot reach the server. Check your connection and try again.')
     }
-    throw toApiError(error.response.status, error.response.statusText, error.data)
+    const apiError = toApiError(error.response.status, error.response.statusText, error.data)
+    // Only the saved details are signed out; details being tried on the setup screen carry their own key.
+    if (
+      !options.anonymous &&
+      !options.headers?.['x-api-key'] &&
+      isAccessRejected(error.response.status, error.data)
+    ) {
+      window.dispatchEvent(new CustomEvent(UNAUTHORIZED_EVENT, { detail: apiError.message }))
+    }
+    throw apiError
   }
 }
 

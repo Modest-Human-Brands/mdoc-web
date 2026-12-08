@@ -150,7 +150,7 @@ describe('wizard store', () => {
     expect(wizard.fieldErrors['recipient.phone']).toBe('Too short for this server')
   })
 
-  it('creates the document with typed ids, the x-org-id header and a numeric payload', async () => {
+  it('creates the document with typed ids and a numeric payload', async () => {
     const fetchMock = vi.fn<typeof fetch>(() =>
       Promise.resolve(
         jsonResponse({ id: 'doc-1', templateId: 'invoice', name: 'MHB-I-26-001', sizeBytes: 10 }),
@@ -169,8 +169,9 @@ describe('wizard store', () => {
       userId: 'user-1',
       contactId: 'contact-1',
     })
+    // The saved organization goes in x-org-id from the config; none is configured here
     expect(body).not.toHaveProperty('organizationId')
-    expect(headersOf(init)).toMatchObject({ 'x-org-id': 'modest-human-brands' })
+    expect(headersOf(init)).not.toHaveProperty('x-org-id')
     expect(body.data).not.toHaveProperty('organization')
     expect(body.data).toMatchObject({
       pricingModel: 'project',
@@ -297,7 +298,7 @@ describe('wizard store', () => {
       expect(numberingUrl).toContain('templateId=invoice')
       expect(numberingUrl).not.toContain('organizationId=')
       const numberingInit = fetchMock.mock.calls.find(([u]) => urlOf(u).includes('numbering'))?.[1]
-      expect(headersOf(numberingInit)).toMatchObject({ 'x-org-id': 'modest-human-brands' })
+      expect(headersOf(numberingInit)).not.toHaveProperty('x-org-id')
       expect(numberingUrl).not.toContain('organizationName=')
     })
 

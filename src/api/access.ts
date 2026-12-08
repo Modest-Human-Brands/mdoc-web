@@ -1,23 +1,26 @@
 import type { Access } from '@/domain/access'
 
-import { DEFAULT_ORGANIZATION_ID } from '@/domain/organization'
-
 import { ApiError, request } from './http'
-import { orgHeaders } from './organization'
+
+/** Who the API says is calling: the answer of `GET /api/access`, the same in every service. */
+export interface Profile {
+  organization: { id: string; slug: string }
+  /** The Organization Member; `userId` is the Notion User page it links to. */
+  member: { id: string; userId: string | null; name: string | null; role: string | null }
+  role: 'client' | 'team'
+}
 
 /**
- * Checks the entered details against the server before they are saved: one cheap
- * authenticated read, sent with the typed key rather than the configured one.
+ * Checks the entered details against the server before they are saved, sent with the typed key,
+ * organization and member rather than the configured ones.
  */
-export async function verifyAccess(access: Access, signal?: AbortSignal): Promise<void> {
+export async function verifyAccess(access: Access, signal?: AbortSignal): Promise<Profile> {
   try {
-    await request('/document', {
-      query: { limit: 1 },
+    return await request<Profile>('/access', {
       headers: {
         'x-api-key': access.apiKey.trim(),
-        'x-org-id': access.organizationId.trim() || DEFAULT_ORGANIZATION_ID,
+        'x-org-id': access.organizationId.trim(),
         'x-user-id': access.userId.trim(),
-        ...orgHeaders(access.organizationId),
       },
       signal,
     })
