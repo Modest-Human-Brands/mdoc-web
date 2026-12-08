@@ -1,5 +1,8 @@
 import { useTimeoutFn } from '@vueuse/core'
 
+import { FetchError } from 'ofetch'
+
+import { http } from '@/api/http'
 import { config } from '@/config'
 
 export function safeFileName(name: string, fallback = 'document'): string {
@@ -30,11 +33,18 @@ export function saveBlob(blob: Blob, fileName: string): void {
 }
 
 export async function blobFromUrl(url: string): Promise<Blob> {
-  const response = await fetch(url, {
-    headers: config.apiKey && !url.startsWith('blob:') ? { 'x-api-key': config.apiKey } : undefined,
-  })
-  if (!response.ok) throw new Error(`Download failed (${response.status}).`)
-  return await response.blob()
+  try {
+    return await http(url, {
+      responseType: 'blob',
+      headers:
+        config.apiKey && !url.startsWith('blob:') ? { 'x-api-key': config.apiKey } : undefined,
+    })
+  } catch (error) {
+    if (error instanceof FetchError && error.response) {
+      throw new Error(`Download failed (${error.response.status}).`)
+    }
+    throw error
+  }
 }
 
 export function printUrl(url: string): void {

@@ -2,6 +2,9 @@ import { afterEach, describe, expect, it, vi } from 'vite-plus/test'
 
 import { ApiError, documentsApi, resolveApiUrl, signingApi, templatesApi } from '@/api'
 
+/** ofetch hands fetch a Headers instance; compare it as a plain object with lower-case names. */
+const headersOf = (init?: RequestInit) => Object.fromEntries(new Headers(init?.headers))
+
 function mockFetch(status: number, body: unknown) {
   const fn = vi.fn<typeof fetch>(() =>
     Promise.resolve(
@@ -43,7 +46,7 @@ describe('api client', () => {
     const [url, init] = fetchMock.mock.calls[0] ?? []
     expect(url).toBe('/api/document/template')
     expect(init?.method).toBe('POST')
-    expect(init?.headers).toMatchObject({ 'Content-Type': 'application/json' })
+    expect(headersOf(init)).toMatchObject({ 'content-type': 'application/json' })
     expect(JSON.parse(init?.body as string)).toMatchObject({ userId: 'u', data: { a: 1 } })
   })
 
@@ -130,7 +133,7 @@ describe('api client', () => {
 
     expect(result.number).toBe('MHB-I-26-001')
     expect(fetchMock.mock.calls[0]?.[0]).toBe('/api/document/numbering/next?templateId=invoice')
-    expect(fetchMock.mock.calls[0]?.[1]?.headers).toMatchObject({
+    expect(headersOf(fetchMock.mock.calls[0]?.[1])).toMatchObject({
       'x-org-id': 'modest-human-brands',
     })
   })
@@ -149,8 +152,8 @@ describe('api client', () => {
     })
 
     const init = fetchMock.mock.calls[0]?.[1]
-    expect(init?.headers).toMatchObject({ 'Content-Type': 'application/json' })
-    expect(init?.headers).not.toMatchObject({ 'x-org-id': id })
+    expect(headersOf(init)).toMatchObject({ 'content-type': 'application/json' })
+    expect(headersOf(init)).not.toMatchObject({ 'x-org-id': id })
     expect(JSON.parse(init?.body as string)).toMatchObject({ organizationId: id })
   })
 

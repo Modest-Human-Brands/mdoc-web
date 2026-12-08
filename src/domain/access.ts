@@ -60,11 +60,11 @@ export type AccessErrors = Partial<Record<keyof Access, string>>
 
 export function accessErrors(access: Access): AccessErrors {
   const errors: AccessErrors = {}
-  if (access.organizationId.trim() !== '' && /\s/.test(access.organizationId.trim())) {
-    errors.organizationId = 'Use the organization slug, without spaces'
-  }
-  if (access.userId.trim() === '') errors.userId = 'Enter your user id'
-  if (access.apiKey.trim() === '') errors.apiKey = 'Enter the API key'
+  const org = access.organizationId.trim()
+  if (!org) errors.organizationId = 'Enter your organization ID'
+  else if (/\s/.test(org)) errors.organizationId = 'Use the organization slug, without spaces'
+  if (access.userId.trim() === '') errors.userId = 'Enter your user ID'
+  if (access.apiKey.trim() === '') errors.apiKey = 'Enter your API key'
   return errors
 }
 

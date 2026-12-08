@@ -5,6 +5,9 @@ vi.mock('@/config', () => ({ config: { apiBaseUrl: '', apiKey: 'configured' } })
 import { ApiError } from '@/api'
 import { verifyAccess } from '../access'
 
+/** ofetch hands fetch a Headers instance; compare it as a plain object with lower-case names. */
+const headersOf = (init?: RequestInit) => Object.fromEntries(new Headers(init?.headers))
+
 afterEach(() => vi.unstubAllGlobals())
 
 const access = { organizationId: 'acme', userId: 'u1', apiKey: ' typed-key ' }
@@ -17,7 +20,7 @@ describe('verifyAccess', () => {
     await verifyAccess(access)
 
     expect(fetchMock.mock.calls[0]?.[0]).toContain('/api/document?limit=1')
-    expect(fetchMock.mock.calls[0]?.[1]?.headers).toMatchObject({
+    expect(headersOf(fetchMock.mock.calls[0]?.[1])).toMatchObject({
       'x-api-key': 'typed-key',
       'x-org-id': 'acme',
     })

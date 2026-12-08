@@ -6,6 +6,9 @@ vi.mock('@/config', () => ({
 
 import { documentsApi, signingApi } from '@/api'
 
+/** ofetch hands fetch a Headers instance; compare it as a plain object with lower-case names. */
+const headersOf = (init?: RequestInit) => Object.fromEntries(new Headers(init?.headers))
+
 afterEach(() => {
   vi.unstubAllGlobals()
 })
@@ -25,10 +28,10 @@ describe('x-api-key', () => {
     await documentsApi.get('d1')
     await documentsApi.void('d1', 'No longer needed')
 
-    expect(fetchMock.mock.calls[0]?.[1]?.headers).toMatchObject({ 'x-api-key': 'secret-key' })
-    expect(fetchMock.mock.calls[1]?.[1]?.headers).toMatchObject({
+    expect(headersOf(fetchMock.mock.calls[0]?.[1])).toMatchObject({ 'x-api-key': 'secret-key' })
+    expect(headersOf(fetchMock.mock.calls[1]?.[1])).toMatchObject({
       'x-api-key': 'secret-key',
-      'Content-Type': 'application/json',
+      'content-type': 'application/json',
     })
   })
 
@@ -42,7 +45,7 @@ describe('x-api-key', () => {
 
     expect(fetchMock.mock.calls).toHaveLength(3)
     for (const call of fetchMock.mock.calls) {
-      const headers = call[1]?.headers as Record<string, string>
+      const headers = headersOf(call[1])
       expect(headers).not.toHaveProperty('x-api-key')
       expect(headers).not.toHaveProperty('x-org-id')
       expect(headers).not.toHaveProperty('x-user-id')
@@ -55,7 +58,7 @@ describe('x-api-key', () => {
 
     await documentsApi.get('d1')
 
-    expect(fetchMock.mock.calls[0]?.[1]?.headers).toMatchObject({
+    expect(headersOf(fetchMock.mock.calls[0]?.[1])).toMatchObject({
       'x-org-id': 'acme',
       'x-user-id': 'user-1',
     })

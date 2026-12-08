@@ -1,8 +1,11 @@
 import { afterEach, describe, expect, it, vi } from 'vite-plus/test'
 
-vi.mock('@/config', () => ({ config: { apiKey: 'k1' } }))
+vi.mock('@/config', () => ({ config: { apiKey: 'k1', apiBaseUrl: '' } }))
 
 import { blobFromUrl, pdfFileName, safeFileName, saveBlob } from '../download'
+
+/** ofetch hands fetch a Headers instance; compare it as a plain object with lower-case names. */
+const headersOf = (init?: RequestInit) => Object.fromEntries(new Headers(init?.headers))
 
 afterEach(() => {
   vi.unstubAllGlobals()
@@ -75,7 +78,7 @@ describe('blobFromUrl', () => {
     await blobFromUrl('/api/document/1/content')
     await blobFromUrl('blob:preview')
 
-    expect(fetchMock.mock.calls[0]?.[1]?.headers).toEqual({ 'x-api-key': 'k1' })
-    expect(fetchMock.mock.calls[1]?.[1]?.headers).toBeUndefined()
+    expect(headersOf(fetchMock.mock.calls[0]?.[1])).toEqual({ 'x-api-key': 'k1' })
+    expect(headersOf(fetchMock.mock.calls[1]?.[1])).toEqual({})
   })
 })

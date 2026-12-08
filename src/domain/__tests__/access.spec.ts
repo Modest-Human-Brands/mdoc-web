@@ -18,7 +18,9 @@ function memory(initial: Record<string, string> = {}) {
     data,
     getItem: (key: string) => data[key] ?? null,
     setItem: (key: string, value: string) => void (data[key] = value),
-    removeItem: (key: string) => void delete data[key],
+    removeItem: (key: string) => {
+      delete data[key]
+    },
   }
 }
 
@@ -39,10 +41,10 @@ describe('access storage', () => {
 })
 
 describe('accessErrors', () => {
-  it('requires user id and API key, organization is optional', () => {
+  it('requires the organization, user id and API key', () => {
     const errors = accessErrors({ organizationId: '', userId: ' ', apiKey: '' })
 
-    expect(Object.keys(errors).sort()).toEqual(['apiKey', 'userId'])
+    expect(Object.keys(errors).sort()).toEqual(['apiKey', 'organizationId', 'userId'])
   })
 
   it('rejects an organization with spaces', () => {

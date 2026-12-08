@@ -8,6 +8,9 @@ import numbering from '@/test/fixtures/numbering.json'
 
 import { useWizardStore } from '../wizard'
 
+/** ofetch hands fetch a Headers instance; compare it as a plain object with lower-case names. */
+const headersOf = (init?: RequestInit) => Object.fromEntries(new Headers(init?.headers))
+
 const invoice = invoiceFixture as unknown as TemplateDetail
 
 function urlOf(input: Parameters<typeof fetch>[0]): string {
@@ -167,7 +170,7 @@ describe('wizard store', () => {
       contactId: 'contact-1',
     })
     expect(body).not.toHaveProperty('organizationId')
-    expect(init?.headers).toMatchObject({ 'x-org-id': 'modest-human-brands' })
+    expect(headersOf(init)).toMatchObject({ 'x-org-id': 'modest-human-brands' })
     expect(body.data).not.toHaveProperty('organization')
     expect(body.data).toMatchObject({
       pricingModel: 'project',
@@ -294,7 +297,7 @@ describe('wizard store', () => {
       expect(numberingUrl).toContain('templateId=invoice')
       expect(numberingUrl).not.toContain('organizationId=')
       const numberingInit = fetchMock.mock.calls.find(([u]) => urlOf(u).includes('numbering'))?.[1]
-      expect(numberingInit?.headers).toMatchObject({ 'x-org-id': 'modest-human-brands' })
+      expect(headersOf(numberingInit)).toMatchObject({ 'x-org-id': 'modest-human-brands' })
       expect(numberingUrl).not.toContain('organizationName=')
     })
 

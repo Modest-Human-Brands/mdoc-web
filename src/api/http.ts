@@ -1,3 +1,4 @@
+import { FetchError, ofetch, type FetchResponse } from 'ofetch'
 import { config } from '@/config'
 import { DEFAULT_ORGANIZATION_ID } from '@/domain/organization'
 
@@ -41,45 +42,54 @@ export interface RequestOptions {
   anonymous?: boolean
 }
 
-function withQuery(url: string, query?: Query): string {
-  if (!query) return url
-  const params = new URLSearchParams()
-  for (const [key, value] of Object.entries(query)) {
-    if (value !== undefined) params.set(key, String(value))
-  }
-  const qs = params.toString()
-  return qs ? `${url}?${qs}` : url
-}
-
 interface ErrorBody {
   statusMessage?: string
   message?: string
   data?: { errors?: FieldError[] }
 }
 
-async function toApiError(response: Response): Promise<ApiError> {
-  let message = response.statusText || `Request failed (${response.status})`
+function toApiError(status: number, statusText: string, data: unknown): ApiError {
+  let message = statusText || `Request failed (${status})`
   let fields: FieldError[] = []
-  try {
-    const data = (await response.json()) as ErrorBody
-    fields = (data.data?.errors ?? []).filter((e) => typeof e.field === 'string')
+  if (data && typeof data === 'object') {
+    const body = data as ErrorBody
+    fields = (body.data?.errors ?? []).filter((e) => typeof e.field === 'string')
     const first = fields[0]
     if (first) {
       message = fields.length > 1 ? `${first.message} (+${fields.length - 1} more)` : first.message
     } else {
-      const detail = data.statusMessage ?? data.message
+      const detail = body.statusMessage ?? body.message
       if (detail) message = detail
     }
-  } catch {}
-  if (response.status === 401) {
+  }
+  if (status === 401) {
     message = 'The server rejected this app’s API key. Check the frontend configuration.'
   }
-  return new ApiError(response.status, message, fields)
+  return new ApiError(status, message, fields)
 }
 
-async function send(path: string, options: RequestOptions): Promise<Response> {
+/**
+ * The app's one HTTP client. ofetch serialises JSON bodies, builds the query string, parses the
+ * answer and throws FetchError on a non-2xx status. Its default retry stays: one retry for
+ * GET/HEAD only, never for writes. `api` below is the same client pointed at the MDoc API.
+ */
+export const http = ofetch.create({
+  timeout: 60_000,
+  onRequestError({ error }) {
+    // Callers tell a cancelled request apart by its DOMException, so let it through unwrapped.
+    if (error.name === 'AbortError' || error.name === 'TimeoutError') throw error
+  },
+})
+
+/** The MDoc API; failures are mapped to ApiError in `send`. */
+export const api = http.create({ baseURL: `${baseUrl}/api` })
+
+async function send<R extends 'json' | 'blob'>(
+  path: string,
+  options: RequestOptions,
+  responseType: R,
+): Promise<FetchResponse<R extends 'blob' ? Blob : unknown>> {
   const { method = 'GET', query, body, signal } = options
-  const isForm = body instanceof FormData
   const headers: Record<string, string> = { ...options.headers }
   if (!options.anonymous) {
     if (config.apiKey && !headers['x-api-key']) headers['x-api-key'] = config.apiKey
@@ -87,21 +97,23 @@ async function send(path: string, options: RequestOptions): Promise<Response> {
     if (!headers['x-org-id']) headers['x-org-id'] = config.organizationId || DEFAULT_ORGANIZATION_ID
     if (config.userId && !headers['x-user-id']) headers['x-user-id'] = config.userId
   }
-  const init: RequestInit = { method, signal, headers }
-  if (body !== undefined) {
-    init.body = isForm ? body : JSON.stringify(body)
-    if (!isForm) headers['Content-Type'] = 'application/json'
-  }
 
-  let response: Response
   try {
-    response = await fetch(withQuery(apiUrl(path), query), init)
+    return (await api.raw(path, {
+      method,
+      query,
+      headers,
+      signal,
+      responseType,
+      body: body as BodyInit | Record<string, unknown> | undefined,
+    })) as FetchResponse<R extends 'blob' ? Blob : unknown>
   } catch (error) {
-    if (error instanceof DOMException && error.name === 'AbortError') throw error
-    throw new ApiError(0, 'Cannot reach the server. Check your connection and try again.')
+    if (!(error instanceof FetchError)) throw error
+    if (!error.response) {
+      throw new ApiError(0, 'Cannot reach the server. Check your connection and try again.')
+    }
+    throw toApiError(error.response.status, error.response.statusText, error.data)
   }
-  if (!response.ok) throw await toApiError(response)
-  return response
 }
 
 /** A web page or other non-JSON answer means the request never reached the MDoc API. */
@@ -114,16 +126,17 @@ export function notAnApiAnswer(): ApiError {
 }
 
 export async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
-  const response = await send(path, options)
-  if ((response.headers.get('content-type') ?? '').includes('text/html')) throw notAnApiAnswer()
-  try {
-    return (await response.json()) as T
-  } catch {
+  // Parsed by content type: a web page comes back as a string, which is not an API answer.
+  const response = await send(path, options, 'json')
+  const contentType = response.headers.get('content-type') ?? ''
+  const data = response._data
+  if (contentType.includes('text/html') || data === undefined || typeof data === 'string') {
     throw notAnApiAnswer()
   }
+  return data as T
 }
 
 export async function requestBlob(path: string, options: RequestOptions = {}): Promise<Blob> {
-  const response = await send(path, options)
-  return await response.blob()
+  const response = await send(path, options, 'blob')
+  return response._data ?? new Blob()
 }
