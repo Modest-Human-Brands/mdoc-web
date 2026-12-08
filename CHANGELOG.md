@@ -1,5 +1,19 @@
 # Changelog
 
+## v0.0.20
+
+[compare changes](https://github.com/Modest-Human-Brands/mdoc-web/compare/v0.0.19...v0.0.20)
+
+### 🚀 Enhancements
+
+- Integrate ofetch for improved API handling and error management ([b8ee795](https://github.com/Modest-Human-Brands/mdoc-web/commit/b8ee795))
+- Add validation for user ID as a Notion page ID in accessErrors ([3166ea3](https://github.com/Modest-Human-Brands/mdoc-web/commit/3166ea3))
+- Implement organization switching and member management ([bbe67f7](https://github.com/Modest-Human-Brands/mdoc-web/commit/bbe67f7))
+
+### ❤️ Contributors
+
+- Shirsendu Bairagi ([@shba007](https://github.com/shba007))
+
 ## v0.0.19
 
 [compare changes](https://github.com/Modest-Human-Brands/mdoc-web/compare/v0.0.18...v0.0.19)
