@@ -1,5 +1,19 @@
 # Changelog
 
+## v0.0.21
+
+[compare changes](https://github.com/Modest-Human-Brands/mdoc-web/compare/v0.0.20...v0.0.21)
+
+### 🚀 Enhancements
+
+- Remove organization ID from configuration and update related files ([b684b13](https://github.com/Modest-Human-Brands/mdoc-web/commit/b684b13))
+- Remove API key from configuration and update related files ([4b9684d](https://github.com/Modest-Human-Brands/mdoc-web/commit/4b9684d))
+- Remove user, contact, and project IDs from configuration and update related files ([06d5e3c](https://github.com/Modest-Human-Brands/mdoc-web/commit/06d5e3c))
+
+### ❤️ Contributors
+
+- Shirsendu Bairagi ([@shba007](https://github.com/shba007))
+
 ## v0.0.20
 
 [compare changes](https://github.com/Modest-Human-Brands/mdoc-web/compare/v0.0.19...v0.0.20)
