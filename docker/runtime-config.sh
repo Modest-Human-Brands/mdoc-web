@@ -11,7 +11,6 @@ cat > "$TARGET" <<EOF
 window.__MDOC_CONFIG__ = {
   apiBaseUrl: "$(js_string "${VITE_MDOC_WEB_API_URL:-}")",
   siteUrl: "$(js_string "${VITE_MDOC_WEB_SITE_URL:-}")",
-  organizationId: "$(js_string "${ORGANIZATION_ID:-}")",
   userId: "$(js_string "${VITE_MDOC_WEB_USER_ID:-}")",
   contactId: "$(js_string "${VITE_MDOC_WEB_CONTACT_ID:-}")",
   projectId: "$(js_string "${VITE_MDOC_WEB_PROJECT_ID:-}")",

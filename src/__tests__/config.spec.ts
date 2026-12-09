@@ -31,9 +31,14 @@ describe('readConfig', () => {
   })
 
   it('falls back to the build-time value when the runtime value is blank (empty config.js)', () => {
-    const config = readConfig({ userId: '', organizationId: '  ' }, { userId: 'dev-user' })
+    const config = readConfig({ userId: '' }, { userId: 'dev-user' })
 
     expect(config.userId).toBe('dev-user')
     expect(config.organizationId).toBe('')
+  })
+
+  it('takes the organization only from the details saved at sign-in', () => {
+    expect(readConfig({}, {}, { organizationId: ' acme ' }).organizationId).toBe('acme')
+    expect(readConfig({}, {}).organizationId).toBe('')
   })
 })

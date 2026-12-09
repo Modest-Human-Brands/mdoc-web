@@ -13,7 +13,6 @@ export default mergeConfig(
         VITE_MDOC_WEB_PROJECT_ID: '',
         VITE_MDOC_WEB_SITE_URL: '',
         VITE_MDOC_WEB_API_URL: '',
-        ORGANIZATION_ID: '',
       },
       exclude: [...configDefaults.exclude, 'e2e/**'],
       root: fileURLToPath(new URL('./', import.meta.url)),

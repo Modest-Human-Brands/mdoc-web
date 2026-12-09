@@ -5,7 +5,6 @@
 interface ImportMetaEnv {
   readonly VITE_MDOC_WEB_SITE_URL?: string
   readonly VITE_MDOC_WEB_API_URL?: string
-  readonly ORGANIZATION_ID?: string
   readonly VITE_MDOC_WEB_USER_ID?: string
   readonly VITE_MDOC_WEB_CONTACT_ID?: string
   readonly VITE_MDOC_WEB_PROJECT_ID?: string

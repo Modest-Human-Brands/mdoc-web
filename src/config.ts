@@ -3,7 +3,6 @@ import { loadAccess } from '@/domain/access'
 export interface RuntimeConfig {
   apiBaseUrl?: string
   siteUrl?: string
-  organizationId?: string
   userId?: string
   contactId?: string
   projectId?: string
@@ -30,7 +29,6 @@ function buildConfig(): BuildConfig {
   return {
     apiBaseUrl: import.meta.env.DEV ? undefined : import.meta.env.VITE_MDOC_WEB_API_URL,
     siteUrl: import.meta.env.VITE_MDOC_WEB_SITE_URL,
-    organizationId: import.meta.env.ORGANIZATION_ID,
     userId: import.meta.env.DEV ? import.meta.env.VITE_MDOC_WEB_USER_ID : undefined,
     contactId: import.meta.env.DEV ? import.meta.env.VITE_MDOC_WEB_CONTACT_ID : undefined,
     projectId: import.meta.env.DEV ? import.meta.env.VITE_MDOC_WEB_PROJECT_ID : undefined,
@@ -43,12 +41,13 @@ export function readConfig(
     ? undefined
     : window.__MDOC_CONFIG__,
   build: BuildConfig = buildConfig(),
-  saved: Pick<RuntimeConfig, 'organizationId' | 'userId' | 'apiKey'> = {},
+  saved: Pick<RuntimeConfig, 'userId' | 'apiKey'> & { organizationId?: string } = {},
 ) {
   return {
     apiBaseUrl: pickConfig(runtime?.apiBaseUrl, build.apiBaseUrl),
     siteUrl: pickConfig(runtime?.siteUrl, build.siteUrl),
-    organizationId: pickConfig(saved.organizationId, runtime?.organizationId, build.organizationId),
+    // Each person signs in to their own organization; there is no configured default.
+    organizationId: pickConfig(saved.organizationId),
     userId: pickConfig(saved.userId, runtime?.userId, build.userId),
     contactId: pickConfig(runtime?.contactId, build.contactId),
     projectId: pickConfig(runtime?.projectId, build.projectId),
