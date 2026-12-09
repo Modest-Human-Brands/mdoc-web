@@ -82,14 +82,24 @@ describe('isConnected and safeNext', () => {
 })
 
 describe('config precedence', () => {
-  it('prefers details saved in this browser over runtime and build values', () => {
+  it('prefers the user saved in this browser over runtime and build values', () => {
     const config = readConfig(
-      { userId: 'runtime', apiKey: 'runtime-key' },
+      { userId: 'runtime' },
       { userId: 'build' },
-      { userId: 'saved', apiKey: '', organizationId: '' },
+      { userId: 'saved', apiKey: 'typed-key', organizationId: '' },
     )
 
     expect(config.userId).toBe('saved')
-    expect(config.apiKey).toBe('runtime-key')
+    expect(config.apiKey).toBe('typed-key')
+  })
+
+  it('takes the API key only from the details typed on Setup', () => {
+    const config = readConfig(
+      { apiKey: 'runtime-key' },
+      { apiKey: 'build-key' },
+      { userId: 'saved', apiKey: '', organizationId: '' },
+    )
+
+    expect(config.apiKey).toBe('')
   })
 })

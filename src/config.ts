@@ -6,6 +6,7 @@ export interface RuntimeConfig {
   userId?: string
   contactId?: string
   projectId?: string
+  /** Typed on the Setup screen and kept in this browser; never set through the environment. */
   apiKey?: string
 }
 
@@ -32,7 +33,6 @@ function buildConfig(): BuildConfig {
     userId: import.meta.env.DEV ? import.meta.env.VITE_MDOC_WEB_USER_ID : undefined,
     contactId: import.meta.env.DEV ? import.meta.env.VITE_MDOC_WEB_CONTACT_ID : undefined,
     projectId: import.meta.env.DEV ? import.meta.env.VITE_MDOC_WEB_PROJECT_ID : undefined,
-    apiKey: import.meta.env.DEV ? import.meta.env.VITE_MDOC_WEB_API_KEY : undefined,
   }
 }
 
@@ -51,7 +51,7 @@ export function readConfig(
     userId: pickConfig(saved.userId, runtime?.userId, build.userId),
     contactId: pickConfig(runtime?.contactId, build.contactId),
     projectId: pickConfig(runtime?.projectId, build.projectId),
-    apiKey: pickConfig(saved.apiKey, runtime?.apiKey, build.apiKey),
+    apiKey: pickConfig(saved.apiKey),
   }
 }
 

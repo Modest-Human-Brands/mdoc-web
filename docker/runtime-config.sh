@@ -14,7 +14,6 @@ window.__MDOC_CONFIG__ = {
   userId: "$(js_string "${VITE_MDOC_WEB_USER_ID:-}")",
   contactId: "$(js_string "${VITE_MDOC_WEB_CONTACT_ID:-}")",
   projectId: "$(js_string "${VITE_MDOC_WEB_PROJECT_ID:-}")",
-  apiKey: "$(js_string "${VITE_MDOC_WEB_API_KEY:-}")",
 }
 EOF
 
