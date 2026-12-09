@@ -3,12 +3,10 @@ FROM oven/bun:1-alpine AS builder
 WORKDIR /app
 
 ARG SITE_URL
-ARG API_URL
 
 COPY package.json bun.lock ./
 
 ENV VITE_PUBLIC_SITE_URL=$SITE_URL
-ENV VITE_MDOC_API_URL=$API_URL
 
 RUN bun install --frozen-lockfile
 

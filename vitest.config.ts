@@ -8,9 +8,6 @@ export default mergeConfig(
     test: {
       environment: 'jsdom',
       env: {
-        VITE_MDOC_WEB_USER_ID: '',
-        VITE_MDOC_WEB_CONTACT_ID: '',
-        VITE_MDOC_WEB_PROJECT_ID: '',
         VITE_MDOC_WEB_SITE_URL: '',
         VITE_MDOC_WEB_API_URL: '',
       },

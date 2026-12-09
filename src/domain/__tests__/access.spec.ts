@@ -83,11 +83,7 @@ describe('isConnected and safeNext', () => {
 
 describe('config precedence', () => {
   it('prefers the user saved in this browser over runtime and build values', () => {
-    const config = readConfig(
-      { userId: 'runtime' },
-      { userId: 'build' },
-      { userId: 'saved', apiKey: 'typed-key', organizationId: '' },
-    )
+    const config = readConfig({}, {}, { userId: 'saved', apiKey: 'typed-key', organizationId: '' })
 
     expect(config.userId).toBe('saved')
     expect(config.apiKey).toBe('typed-key')

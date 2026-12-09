@@ -4,8 +4,6 @@ export interface RuntimeConfig {
   apiBaseUrl?: string
   siteUrl?: string
   userId?: string
-  contactId?: string
-  projectId?: string
   /** Typed on the Setup screen and kept in this browser; never set through the environment. */
   apiKey?: string
 }
@@ -30,9 +28,6 @@ function buildConfig(): BuildConfig {
   return {
     apiBaseUrl: import.meta.env.DEV ? undefined : import.meta.env.VITE_MDOC_WEB_API_URL,
     siteUrl: import.meta.env.VITE_MDOC_WEB_SITE_URL,
-    userId: import.meta.env.DEV ? import.meta.env.VITE_MDOC_WEB_USER_ID : undefined,
-    contactId: import.meta.env.DEV ? import.meta.env.VITE_MDOC_WEB_CONTACT_ID : undefined,
-    projectId: import.meta.env.DEV ? import.meta.env.VITE_MDOC_WEB_PROJECT_ID : undefined,
   }
 }
 
@@ -48,9 +43,7 @@ export function readConfig(
     siteUrl: pickConfig(runtime?.siteUrl, build.siteUrl),
     // Each person signs in to their own organization; there is no configured default.
     organizationId: pickConfig(saved.organizationId),
-    userId: pickConfig(saved.userId, runtime?.userId, build.userId),
-    contactId: pickConfig(runtime?.contactId, build.contactId),
-    projectId: pickConfig(runtime?.projectId, build.projectId),
+    userId: pickConfig(saved.userId),
     apiKey: pickConfig(saved.apiKey),
   }
 }

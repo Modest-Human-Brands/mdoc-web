@@ -121,8 +121,8 @@ export const useWizardStore = defineStore('wizard', () => {
   })
   const ids = ref<OwnerIds>({
     userId: config.userId,
-    contactId: config.contactId,
-    projectId: config.projectId,
+    contactId: '',
+    projectId: '',
     ...savedIds.value,
   })
   const document = ref<CreateDocumentResponse | null>(null)

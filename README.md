@@ -41,11 +41,10 @@ Run the MDoc API (Nitro/H3) on port 3002 first, or set `VITE_API_PROXY_TARGET`.
 
 ## Configuration
 
-| Variable                                                                        | Purpose                                                                                                                         |
-| ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| `VITE_PUBLIC_SITE_URL`                                                          | Public URL of this app. Docker build arg `SITE_URL`.                                                                            |
-| `VITE_MDOC_WEB_API_URL`                                                         | MDoc API origin. In development it is the target of the `/api` proxy; in production it is the API origin (build arg `API_URL`). |
-| `VITE_MDOC_WEB_USER_ID`, `VITE_MDOC_WEB_CONTACT_ID`, `VITE_MDOC_WEB_PROJECT_ID` | Notion ids. Only read in development; in Docker pass them when the container starts.                                            |
+| Variable                | Purpose                                                                                                                         |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `VITE_PUBLIC_SITE_URL`  | Public URL of this app. Docker build arg `SITE_URL`.                                                                            |
+| `VITE_MDOC_WEB_API_URL` | MDoc API origin. In development it is the target of the `/api` proxy; in production it is the API origin (build arg `API_URL`). |
 
 Copy `.env.example` to `.env` (git-ignored) and fill it in.
 
@@ -82,7 +81,7 @@ bun run docker:build   # builds mdoc-web:dev
 bun run docker:start   # runs it with --env-file .env on http://localhost:2000
 ```
 
-Per-environment settings are **runtime** variables, not build arguments: when the container starts, `docker/runtime-config.sh` writes `/config.js` from `VITE_MDOC_WEB_USER_ID`, `VITE_MDOC_WEB_CONTACT_ID`, `VITE_MDOC_WEB_PROJECT_ID` and `VITE_MDOC_WEB_API_URL`. Put them in `.env` (git-ignored; see `.env.example`) or pass `-e`. The image itself never contains them.
+Per-environment settings are **runtime** variables, not build arguments: when the container starts, `docker/runtime-config.sh` writes `/config.js` from `VITE_MDOC_WEB_SITE_URL` and `VITE_MDOC_WEB_API_URL`. Put them in `.env` (git-ignored; see `.env.example`) or pass `-e`. The image itself never contains them.
 
 ## License
 

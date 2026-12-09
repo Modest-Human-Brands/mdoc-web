@@ -15,26 +15,30 @@ describe('pickConfig', () => {
 
 describe('readConfig', () => {
   it('reads Vite variables during development (no runtime config)', () => {
-    const config = readConfig(undefined, { userId: 'dev-user', projectId: 'p1' })
+    const config = readConfig(undefined, { apiBaseUrl: '/api-from-build' })
 
-    expect(config).toMatchObject({ userId: 'dev-user', projectId: 'p1', contactId: '' })
+    expect(config.apiBaseUrl).toBe('/api-from-build')
   })
 
   it('prefers the runtime config written by the container over build-time values', () => {
     const config = readConfig(
-      { userId: 'runtime-user', apiBaseUrl: 'https://api.example.com' },
-      { userId: 'build-user', apiBaseUrl: '/api-from-build' },
+      { apiBaseUrl: 'https://api.example.com' },
+      { apiBaseUrl: '/api-from-build' },
     )
 
-    expect(config.userId).toBe('runtime-user')
     expect(config.apiBaseUrl).toBe('https://api.example.com')
   })
 
   it('falls back to the build-time value when the runtime value is blank (empty config.js)', () => {
-    const config = readConfig({ userId: '' }, { userId: 'dev-user' })
+    const config = readConfig({ apiBaseUrl: '' }, { apiBaseUrl: '/api-from-build' })
 
-    expect(config.userId).toBe('dev-user')
+    expect(config.apiBaseUrl).toBe('/api-from-build')
     expect(config.organizationId).toBe('')
+  })
+
+  it('takes the user only from the details saved at sign-in', () => {
+    expect(readConfig({}, {}, { userId: ' u1 ' }).userId).toBe('u1')
+    expect(readConfig({}, {}).userId).toBe('')
   })
 
   it('takes the organization only from the details saved at sign-in', () => {
